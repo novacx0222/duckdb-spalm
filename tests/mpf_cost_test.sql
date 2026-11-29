@@ -1,6 +1,7 @@
--- The cost model of the MPF planners: SET mpf_cost, mpf_top_k, mpf_cost_ratio and
--- mpf_cost_weights. Run by tests/mpf_cost_test.sh, which leaves out the estimated
--- costs themselves and keeps which plans are kept and chosen.
+-- The cost model of the MPF planners: SET mpf_cost, mpf_top_k, mpf_cost_ratio,
+-- mpf_cost_weights and mpf_kernel_cost. Run by tests/mpf_cost_test.sh, which leaves out
+-- the estimated costs themselves and keeps which plans are kept and chosen, and which
+-- kernel the cost of each MatMul assumes.
 .bail off
 .mode csv
 .headers off
@@ -46,6 +47,14 @@ SET mpf_cost_weights = 'scan=1, nope=2';
 SET mpf_cost_weights = 'scan=-1';
 .print == wrong: a weight without a value
 SET mpf_cost_weights = 'scan';
+.print == wrong: an unknown kernel weight
+SET mpf_cost_weights = 'd_nope=1';
+.print == wrong: a negative kernel weight
+SET mpf_cost_weights = 's_call=-1';
+.print == wrong: mpf_kernel_cost
+SET mpf_kernel_cost = 'auto';
+.print == defaults: mpf_kernel_cost is v40
+SELECT 'setting', current_setting('mpf_kernel_cost');
 
 SET mpf_planner = 'cs_plus';
 SET mpf_hints = 'R(row, col), S(row, col)';
@@ -99,6 +108,41 @@ SELECT 'differences', count(*) FROM (SELECT * FROM (SELECT * FROM result EXCEPT 
     UNION ALL SELECT * FROM (SELECT * FROM expected EXCEPT ALL SELECT * FROM result));
 RESET mpf_force_plan;
 RESET mpf_top_k;
+RESET mpf_cost_weights;
+
+.print == kernel cost dense: every MatMul assumes the dense result
+SET mpf_cost = 'report';
+SET mpf_kernel_cost = 'dense';
+EXPLAIN SELECT R.row AS i, S.row AS j, SUM(R.val * S.val) AS total FROM R, S, T
+    WHERE R.col = S.col AND S.row = T.j GROUP BY R.row, S.row;
+.print == kernel cost sparse: every MatMul assumes the sparse result
+SET mpf_kernel_cost = 'sparse';
+EXPLAIN SELECT R.row AS i, S.row AS j, SUM(R.val * S.val) AS total FROM R, S, T
+    WHERE R.col = S.col AND S.row = T.j GROUP BY R.row, S.row;
+.print == kernel cost min, the dense kernel 1 s per call: every MatMul assumes the sparse result
+SET mpf_kernel_cost = 'min';
+SET mpf_cost_weights = 'd_call=1000';
+EXPLAIN SELECT R.row AS i, S.row AS j, SUM(R.val * S.val) AS total FROM R, S, T
+    WHERE R.col = S.col AND S.row = T.j GROUP BY R.row, S.row;
+.print == kernel cost min, the sparse kernel 1 s per call: every MatMul assumes the dense result
+SET mpf_cost_weights = 's_call=1000';
+EXPLAIN SELECT R.row AS i, S.row AS j, SUM(R.val * S.val) AS total FROM R, S, T
+    WHERE R.col = S.col AND S.row = T.j GROUP BY R.row, S.row;
+.print == kernel cost min, no fixed cost per call: a MatMul plan is cheapest, also with top_k 1
+SET mpf_cost_weights = 'n_spalm=0, d_call=0, s_call=0';
+EXPLAIN SELECT R.row AS i, S.row AS j, SUM(R.val * S.val) AS total FROM R, S, T
+    WHERE R.col = S.col AND S.row = T.j GROUP BY R.row, S.row;
+SET mpf_top_k = 1;
+EXPLAIN SELECT R.row AS i, S.row AS j, SUM(R.val * S.val) AS total FROM R, S, T
+    WHERE R.col = S.col AND S.row = T.j GROUP BY R.row, S.row;
+RESET mpf_top_k;
+.print == kernel cost min: choose runs the cheapest plan, a MatMul plan, which returns the result of the query
+SET mpf_cost = 'choose';
+CREATE OR REPLACE TABLE result AS SELECT R.row AS i, S.row AS j, SUM(R.val * S.val) AS total FROM R, S, T
+    WHERE R.col = S.col AND S.row = T.j GROUP BY R.row, S.row;
+SELECT 'differences', count(*) FROM (SELECT * FROM (SELECT * FROM result EXCEPT ALL SELECT * FROM expected)
+    UNION ALL SELECT * FROM (SELECT * FROM expected EXCEPT ALL SELECT * FROM result));
+RESET mpf_kernel_cost;
 RESET mpf_cost_weights;
 RESET mpf_cost;
 RESET mpf_hints;

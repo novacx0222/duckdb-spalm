@@ -238,6 +238,10 @@ static void CheckMpfCostWeights(ClientContext &context, SetScope scope, Value &p
 	MPFCostWeights::Parse(parameter.ToString());
 }
 
+static void CheckMpfKernelCost(ClientContext &context, SetScope scope, Value &parameter) {
+	MPFCostOptions::ParseKernelCost(parameter.ToString());
+}
+
 static void LoadInternal(ExtensionLoader &loader) {
 	try {
 		printf("Loading Spalm extension...\n");
@@ -298,6 +302,14 @@ static void LoadInternal(ExtensionLoader &loader) {
 		    "Weights of the MPF cost model, as 'name=value, ...' in ms per million rows; names not given keep "
 		    "their defaults",
 		    LogicalType::VARCHAR, Value(""), CheckMpfCostWeights
+		);
+		config.AddExtensionOption(
+		    "mpf_kernel_cost",
+		    "What the estimated cost of a MatMul assumes about its kernel: 'v40' (dense_out, spalm_out, "
+		    "lib_products and lib_mn), 'dense' or 'sparse' (the model of that kernel, weights d_* or s_*) or "
+		    "'min' (the cheaper model per MatMul). Only the ranking of the plans uses it: the library still "
+		    "chooses the kernel that runs",
+		    LogicalType::VARCHAR, Value("v40"), CheckMpfKernelCost
 		);
 		config.AddExtensionOption(
 		    "mpf_hints",
