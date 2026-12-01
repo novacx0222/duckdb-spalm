@@ -3,6 +3,7 @@
 
 #include "duckdb/common/string_util.hpp"
 #include "duckdb/optimizer/join_order/mpf_cost_model.hpp"
+#include "duckdb/optimizer/join_order/mpf_data_stats.hpp"
 #include "duckdb/optimizer/join_order/mpf_hints.hpp"
 #include "duckdb/planner/operator/logical_aggregate.hpp"
 #include "duckdb/planner/operator/logical_comparison_join.hpp"
@@ -242,6 +243,15 @@ static void CheckMpfKernelCost(ClientContext &context, SetScope scope, Value &pa
 	MPFCostOptions::ParseKernelCost(parameter.ToString());
 }
 
+static void CheckMpfStats(ClientContext &context, SetScope scope, Value &parameter) {
+	MPFStatsOptions::ParseLevel(parameter.ToString());
+}
+
+static void CheckMpfStatsOptions(ClientContext &context, SetScope scope, Value &parameter) {
+	MPFStatsOptions options;
+	MPFStatsOptions::ParseOptions(parameter.ToString(), options);
+}
+
 static void LoadInternal(ExtensionLoader &loader) {
 	try {
 		printf("Loading Spalm extension...\n");
@@ -310,6 +320,20 @@ static void LoadInternal(ExtensionLoader &loader) {
 		    "'min' (the cheaper model per MatMul). Only the ranking of the plans uses it: the library still "
 		    "chooses the kernel that runs",
 		    LogicalType::VARCHAR, Value("v40"), CheckMpfKernelCost
+		);
+		config.AddExtensionOption(
+		    "mpf_stats",
+		    "Where the sizes of the MPF cost model come from: 'off' (the statistics of the join order optimizer), "
+		    "'pairs' (from the data, per table), 'full' (from the data of a chain: exact paths and M, N, sampled "
+		    "distinct pairs) or 'auto' (full when its predicted time is small next to the cheapest plan by off). "
+		    "Only for a chain of tables with two INTEGER keys each; the plan that runs stays the chosen one",
+		    LogicalType::VARCHAR, Value("off"), CheckMpfStats
+		);
+		config.AddExtensionOption(
+		    "mpf_stats_options",
+		    "Options of mpf_stats as 'name=value, ...': sample (64), heavy (16) and budget (65536) per piece, gate "
+		    "(0.3) and ns (2, per element) for 'auto', seed (0)",
+		    LogicalType::VARCHAR, Value(""), CheckMpfStatsOptions
 		);
 		config.AddExtensionOption(
 		    "mpf_hints",
