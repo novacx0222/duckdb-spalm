@@ -3,7 +3,7 @@ setting,off,
 == wrong: mpf_stats
 Invalid Input Error: mpf_stats must be 'off', 'pairs', 'full' or 'auto' (got 'exact')
 == wrong: an unknown option
-Invalid Input Error: mpf_stats_options: unknown option 'nope' (sample, heavy, budget, gate, ns, seed)
+Invalid Input Error: mpf_stats_options: unknown option 'nope' (sample, heavy, budget, max_ms, gate, ns, threads, exact_distinct, seed)
 == wrong: an option without a value
 Invalid Input Error: mpf_stats_options: expected name=value, got 'sample'
 == wrong: a budget of 0
@@ -14,41 +14,76 @@ Invalid Input Error: mpf_stats_options: sample must be a whole number >= 0, got 
 Invalid Input Error: mpf_stats_options: ns must be more than 0, got '0'
 == wrong: a negative gate
 Invalid Input Error: mpf_stats_options: gate must be a number >= 0, got '-1'
+== wrong: a negative max_ms
+Invalid Input Error: mpf_stats_options: max_ms must be a number >= 0, got '-1'
+== wrong: threads that are not a whole number
+Invalid Input Error: mpf_stats_options: threads must be a whole number >= 0, got '1.5'
+== wrong: exact_distinct 2
+Invalid Input Error: mpf_stats_options: exact_distinct must be 0 or 1, got '2'
 == off: the statistics of the optimizer, no data statistics
 [mpf] plans: 4
 [mpf] cheapest: plan 3
 == pairs: the statistics of each table
 [mpf] plans: 4
-[mpf] data statistics: pairs (sample 64, heavy 16, budget 65536, gate 0.3, ns 2, seed 0), chain v2 R v1 S v0 T v3
-[mpf] data of R: rows 2704, v1 200 values, v2 300 values, distinct pairs 2704
-[mpf] data of S: rows 2286, v0 248 values, v1 199 values, distinct pairs 2286
-[mpf] data of T: rows 1900, v0 250 values, v3 150 values, distinct pairs 1900
+[mpf] data statistics: pairs (sample 64, heavy 16, budget 65536, max_ms 50, gate 0, ns 2, threads 0, exact_distinct 0, seed 0), chain v2 R v1 S v0 T v3
+[mpf] data of R: rows 2704, v1 200 values, v2 300 values, distinct pairs 2704 (rows)
+[mpf] data of S: rows 2286, v0 248 values, v1 199 values, distinct pairs 2286 (rows)
+[mpf] data of T: rows 1900, v0 250 values, v3 150 values, distinct pairs 1900 (rows)
 [mpf] cheapest: plan 3
 == full: the same per table, and the chain from its paths and samples
 [mpf] plans: 4
-[mpf] data statistics: full (sample 64, heavy 16, budget 65536, gate 0.3, ns 2, seed 0), chain v2 R v1 S v0 T v3
-[mpf] data of R: rows 2704, v1 200 values, v2 300 values, distinct pairs 2704
-[mpf] data of S: rows 2286, v0 248 values, v1 199 values, distinct pairs 2286
-[mpf] data of T: rows 1900, v0 250 values, v3 150 values, distinct pairs 1900
+[mpf] data statistics: full (sample 64, heavy 16, budget 65536, max_ms 50, gate 0, ns 2, threads 0, exact_distinct 0, seed 0), chain v2 R v1 S v0 T v3
+[mpf] data of R: rows 2704, v1 200 values, v2 300 values, distinct pairs 2704 (rows)
+[mpf] data of S: rows 2286, v0 248 values, v1 199 values, distinct pairs 2286 (rows)
+[mpf] data of T: rows 1900, v0 250 values, v3 150 values, distinct pairs 1900 (rows)
 [mpf] cheapest: plan 3
 == full, every row expanded
 [mpf] plans: 4
-[mpf] data statistics: full (sample 1000000, heavy 16, budget 1000000000, gate 0.3, ns 2, seed 0), chain v2 R v1 S v0 T v3
-[mpf] data of R: rows 2704, v1 200 values, v2 300 values, distinct pairs 2704
-[mpf] data of S: rows 2286, v0 248 values, v1 199 values, distinct pairs 2286
-[mpf] data of T: rows 1900, v0 250 values, v3 150 values, distinct pairs 1900
+[mpf] data statistics: full (sample 1000000, heavy 16, budget 1000000000, max_ms 50, gate 0, ns 2, threads 0, exact_distinct 0, seed 0), chain v2 R v1 S v0 T v3
+[mpf] data of R: rows 2704, v1 200 values, v2 300 values, distinct pairs 2704 (rows)
+[mpf] data of S: rows 2286, v0 248 values, v1 199 values, distinct pairs 2286 (rows)
+[mpf] data of T: rows 1900, v0 250 values, v3 150 values, distinct pairs 1900 (rows)
 [mpf] cheapest: plan 3
-== auto, gate 0: off
+== full, 4 threads: the same
+[mpf] plans: 4
+[mpf] data statistics: full (sample 64, heavy 16, budget 65536, max_ms 50, gate 0, ns 2, threads 4, exact_distinct 0, seed 0), chain v2 R v1 S v0 T v3
+[mpf] data of R: rows 2704, v1 200 values, v2 300 values, distinct pairs 2704 (rows)
+[mpf] data of S: rows 2286, v0 248 values, v1 199 values, distinct pairs 2286 (rows)
+[mpf] data of T: rows 1900, v0 250 values, v3 150 values, distinct pairs 1900 (rows)
+[mpf] cheapest: plan 3
+== full, sorted tables: the same, the distinct pairs of R2 and T2 from their order
+[mpf] plans: 4
+[mpf] data statistics: full (sample 64, heavy 16, budget 65536, max_ms 50, gate 0, ns 2, threads 0, exact_distinct 0, seed 0), chain v2 R2 v1 S2 v0 T2 v3
+[mpf] data of R2: rows 2704, v1 200 values, v2 300 values, distinct pairs 2704 (sorted), sorted by v2
+[mpf] data of S2: rows 2286, v0 248 values, v1 199 values, distinct pairs 2286 (rows), sorted by v0
+[mpf] data of T2: rows 1900, v0 250 values, v3 150 values, distinct pairs 1900 (sorted), sorted by v0
+[mpf] cheapest: plan 3
+== full, sorted with three repeated pairs: exact from the order
+[mpf] plans: 4
+[mpf] data statistics: full (sample 64, heavy 16, budget 65536, max_ms 50, gate 0, ns 2, threads 0, exact_distinct 0, seed 0), chain v2 RD v1 S v0 T v3
+[mpf] data of RD: rows 2707, v1 200 values, v2 300 values, distinct pairs 2704 (sorted), sorted by v2
+[mpf] data of S: rows 2286, v0 248 values, v1 199 values, distinct pairs 2286 (rows)
+[mpf] data of T: rows 1900, v0 250 values, v3 150 values, distinct pairs 1900 (rows)
+[mpf] cheapest: plan 3
+== auto, the default max_ms (50 ms): full
+[mpf] data statistics: auto -> full
+[mpf] plans: 4
+[mpf] data statistics: full (sample 64, heavy 16, budget 65536, max_ms 50, gate 0, ns 2, threads 0, exact_distinct 0, seed 0), chain v2 R v1 S v0 T v3
+[mpf] data of R: rows 2704, v1 200 values, v2 300 values, distinct pairs 2704 (rows)
+[mpf] data of S: rows 2286, v0 248 values, v1 199 values, distinct pairs 2286 (rows)
+[mpf] data of T: rows 1900, v0 250 values, v3 150 values, distinct pairs 1900 (rows)
+[mpf] cheapest: plan 3
+== auto, max_ms 0: off, with no plans by off (no gate)
 [mpf] data statistics: auto -> off
 [mpf] plans: 4
 [mpf] cheapest: plan 3
-== auto, gate 1000: full
+== auto, max_ms 0, gate 1000: full by the cheapest plan of off
 [mpf] data statistics: auto -> full
 [mpf] plans: 4
-[mpf] data statistics: full (sample 64, heavy 16, budget 65536, gate 1000, ns 2, seed 0), chain v2 R v1 S v0 T v3
-[mpf] data of R: rows 2704, v1 200 values, v2 300 values, distinct pairs 2704
-[mpf] data of S: rows 2286, v0 248 values, v1 199 values, distinct pairs 2286
-[mpf] data of T: rows 1900, v0 250 values, v3 150 values, distinct pairs 1900
+[mpf] data statistics: full (sample 64, heavy 16, budget 65536, max_ms 0, gate 1000, ns 2, threads 0, exact_distinct 0, seed 0), chain v2 R v1 S v0 T v3
+[mpf] data of R: rows 2704, v1 200 values, v2 300 values, distinct pairs 2704 (rows)
+[mpf] data of S: rows 2286, v0 248 values, v1 199 values, distinct pairs 2286 (rows)
+[mpf] data of T: rows 1900, v0 250 values, v3 150 values, distinct pairs 1900 (rows)
 [mpf] cheapest: plan 3
 == not a chain: a relation with one variable
 [mpf] data statistics: off (V has 1 variables, not 2)
@@ -74,54 +109,61 @@ Invalid Input Error: mpf_stats_options: gate must be a number >= 0, got '-1'
 [mpf] data statistics: off (a negative key in RM)
 [mpf] plans: 4
 [mpf] cheapest: plan 3
-== the rows that the transaction sees: R with one more row, S without its first
+== the rows that the transaction sees: R with a pair twice, S without its first rows
 [mpf] plans: 4
-[mpf] data statistics: full (sample 64, heavy 16, budget 65536, gate 0.3, ns 2, seed 0), chain v2 R v1 S v0 T v3
-[mpf] data of R: rows 2706, v1 200 values, v2 300 values, distinct pairs 2705
-[mpf] data of S: rows 2129, v0 248 values, v1 198 values, distinct pairs 2129
-[mpf] data of T: rows 1900, v0 250 values, v3 150 values, distinct pairs 1900
+[mpf] data statistics: full (sample 64, heavy 16, budget 65536, max_ms 50, gate 0, ns 2, threads 0, exact_distinct 0, seed 0), chain v2 R v1 S v0 T v3
+[mpf] data of R: rows 2706, v1 200 values, v2 300 values, distinct pairs 2706 (rows)
+[mpf] data of S: rows 2129, v0 248 values, v1 198 values, distinct pairs 2129 (rows)
+[mpf] data of T: rows 1900, v0 250 values, v3 150 values, distinct pairs 1900 (rows)
+[mpf] cheapest: plan 3
+== the same, exact distinct pairs, 4 threads
+[mpf] plans: 4
+[mpf] data statistics: full (sample 64, heavy 16, budget 65536, max_ms 50, gate 0, ns 2, threads 4, exact_distinct 1, seed 0), chain v2 R v1 S v0 T v3
+[mpf] data of R: rows 2706, v1 200 values, v2 300 values, distinct pairs 2705 (exact)
+[mpf] data of S: rows 2129, v0 248 values, v1 198 values, distinct pairs 2129 (exact)
+[mpf] data of T: rows 1900, v0 250 values, v3 150 values, distinct pairs 1900 (exact)
 [mpf] cheapest: plan 3
 == choose, full: runs the cheapest plan, which returns the result of the query
 [mpf] plans: 4
-[mpf] data statistics: full (sample 64, heavy 16, budget 65536, gate 0.3, ns 2, seed 0), chain v2 R v1 S v0 T v3
-[mpf] data of R: rows 2704, v1 200 values, v2 300 values, distinct pairs 2704
-[mpf] data of S: rows 2286, v0 248 values, v1 199 values, distinct pairs 2286
-[mpf] data of T: rows 1900, v0 250 values, v3 150 values, distinct pairs 1900
+[mpf] data statistics: full (sample 64, heavy 16, budget 65536, max_ms 50, gate 0, ns 2, threads 0, exact_distinct 0, seed 0), chain v2 R v1 S v0 T v3
+[mpf] data of R: rows 2704, v1 200 values, v2 300 values, distinct pairs 2704 (rows)
+[mpf] data of S: rows 2286, v0 248 values, v1 199 values, distinct pairs 2286 (rows)
+[mpf] data of T: rows 1900, v0 250 values, v3 150 values, distinct pairs 1900 (rows)
 [mpf] cheapest: plan 3
 [mpf] chosen by cost: plan 3
 differences,0
 == choose, pairs
 [mpf] plans: 4
-[mpf] data statistics: pairs (sample 64, heavy 16, budget 65536, gate 0.3, ns 2, seed 0), chain v2 R v1 S v0 T v3
-[mpf] data of R: rows 2704, v1 200 values, v2 300 values, distinct pairs 2704
-[mpf] data of S: rows 2286, v0 248 values, v1 199 values, distinct pairs 2286
-[mpf] data of T: rows 1900, v0 250 values, v3 150 values, distinct pairs 1900
+[mpf] data statistics: pairs (sample 64, heavy 16, budget 65536, max_ms 50, gate 0, ns 2, threads 0, exact_distinct 0, seed 0), chain v2 R v1 S v0 T v3
+[mpf] data of R: rows 2704, v1 200 values, v2 300 values, distinct pairs 2704 (rows)
+[mpf] data of S: rows 2286, v0 248 values, v1 199 values, distinct pairs 2286 (rows)
+[mpf] data of T: rows 1900, v0 250 values, v3 150 values, distinct pairs 1900 (rows)
 [mpf] cheapest: plan 3
 [mpf] chosen by cost: plan 3
 differences,0
 == choose, full, no fixed cost per call: a MatMul plan
 [mpf] plans: 4
-[mpf] data statistics: full (sample 64, heavy 16, budget 65536, gate 0.3, ns 2, seed 0), chain v2 R v1 S v0 T v3
-[mpf] data of R: rows 2704, v1 200 values, v2 300 values, distinct pairs 2704
-[mpf] data of S: rows 2286, v0 248 values, v1 199 values, distinct pairs 2286
-[mpf] data of T: rows 1900, v0 250 values, v3 150 values, distinct pairs 1900
+[mpf] data statistics: full (sample 64, heavy 16, budget 65536, max_ms 50, gate 0, ns 2, threads 0, exact_distinct 0, seed 0), chain v2 R v1 S v0 T v3
+[mpf] data of R: rows 2704, v1 200 values, v2 300 values, distinct pairs 2704 (rows)
+[mpf] data of S: rows 2286, v0 248 values, v1 199 values, distinct pairs 2286 (rows)
+[mpf] data of T: rows 1900, v0 250 values, v3 150 values, distinct pairs 1900 (rows)
 [mpf] cheapest: plan 2
 [mpf] chosen by cost: plan 2
 differences,0
 == choose, full: a self join, S times S
 [mpf] plans: 1
-[mpf] data statistics: full (sample 64, heavy 16, budget 65536, gate 0.3, ns 2, seed 0), chain v1 S#0 v0 S#1 v2
-[mpf] data of S#0: rows 2286, v0 248 values, v1 199 values, distinct pairs 2286
-[mpf] data of S#1: rows 2286, v0 199 values, v2 248 values, distinct pairs 2286
+[mpf] data statistics: full (sample 64, heavy 16, budget 65536, max_ms 50, gate 0, ns 2, threads 0, exact_distinct 0, seed 0), chain v1 S#0 v0 S#1 v2
+[mpf] data of S#0: rows 2286, v0 248 values, v1 199 values, distinct pairs 2286 (rows)
+[mpf] data of S#1: rows 2286, v0 199 values, v2 248 values, distinct pairs 2286 (rows)
 [mpf] cheapest: plan 0
 [mpf] chosen by cost: plan 0
 differences,0
 == without hints: no row numbers, since every table has two variables
 [mpf] plans: 4
-[mpf] data statistics: full (sample 64, heavy 16, budget 65536, gate 0.3, ns 2, seed 0), chain v2 R v1 S v0 T v3
-[mpf] data of R: rows 2704, v1 200 values, v2 300 values, distinct pairs 2704
-[mpf] data of S: rows 2286, v0 248 values, v1 199 values, distinct pairs 2286
-[mpf] data of T: rows 1900, v0 250 values, v3 150 values, distinct pairs 1900
+[mpf] data statistics: full (sample 64, heavy 16, budget 65536, max_ms 50, gate 0, ns 2, threads 0, exact_distinct 0, seed 0), chain v2 R v1 S v0 T v3
+[mpf] data of R: rows 2704, v1 200 values, v2 300 values, distinct pairs 2704 (rows)
+[mpf] data of S: rows 2286, v0 248 values, v1 199 values, distinct pairs 2286 (rows)
+[mpf] data of T: rows 1900, v0 250 values, v3 150 values, distinct pairs 1900 (rows)
 [mpf] cheapest: plan 2
 [mpf] chosen by cost: plan 2
 differences,0

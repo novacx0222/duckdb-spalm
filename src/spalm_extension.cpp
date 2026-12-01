@@ -325,14 +325,15 @@ static void LoadInternal(ExtensionLoader &loader) {
 		    "mpf_stats",
 		    "Where the sizes of the MPF cost model come from: 'off' (the statistics of the join order optimizer), "
 		    "'pairs' (from the data, per table), 'full' (from the data of a chain: exact paths and M, N, sampled "
-		    "distinct pairs) or 'auto' (full when its predicted time is small next to the cheapest plan by off). "
+		    "distinct pairs) or 'auto' (full when its predicted time is at most max_ms of mpf_stats_options). "
 		    "Only for a chain of tables with two INTEGER keys each; the plan that runs stays the chosen one",
 		    LogicalType::VARCHAR, Value("off"), CheckMpfStats
 		);
 		config.AddExtensionOption(
 		    "mpf_stats_options",
-		    "Options of mpf_stats as 'name=value, ...': sample (64), heavy (16) and budget (65536) per piece, gate "
-		    "(0.3) and ns (2, per element) for 'auto', seed (0)",
+		    "Options of mpf_stats as 'name=value, ...': sample (64), heavy (16) and budget (65536) per piece; "
+		    "max_ms (50), gate (0, times the cheapest plan by off) and ns (2, per element) for 'auto'; threads "
+		    "(0: those of DuckDB from 50000 rows); exact_distinct (0: the rows unless sorted by the pairs); seed (0)",
 		    LogicalType::VARCHAR, Value(""), CheckMpfStatsOptions
 		);
 		config.AddExtensionOption(

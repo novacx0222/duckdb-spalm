@@ -25,6 +25,12 @@ CREATE TABLE RN AS SELECT * FROM R UNION ALL SELECT NULL, 1, 1.0;
 CREATE TABLE RM AS SELECT * FROM R UNION ALL SELECT -1, 1, 1.0;
 -- One column: not a matrix
 CREATE TABLE V AS SELECT j::INTEGER AS j FROM range(250) t(j);
+-- Sorted by (row, col), by col, and by (row, col) with three repeated pairs
+CREATE TABLE R2 AS SELECT * FROM R ORDER BY row, col;
+CREATE TABLE S2 AS SELECT * FROM S ORDER BY col;
+CREATE TABLE T2 AS SELECT * FROM T ORDER BY row, col;
+CREATE TABLE RD AS SELECT * FROM (SELECT * FROM R UNION ALL (SELECT * FROM R ORDER BY row, col LIMIT 3))
+    ORDER BY row, col;
 SET threads = 2;
 CREATE TABLE expected AS SELECT R.row AS i, T.col AS l, SUM(R.val * S.val * T.val) AS total FROM R, S, T
     WHERE R.col = S.row AND S.col = T.row GROUP BY R.row, T.col;
@@ -47,9 +53,15 @@ SET mpf_stats_options = 'sample=1.5';
 SET mpf_stats_options = 'ns=0';
 .print == wrong: a negative gate
 SET mpf_stats_options = 'gate=-1';
+.print == wrong: a negative max_ms
+SET mpf_stats_options = 'max_ms=-1';
+.print == wrong: threads that are not a whole number
+SET mpf_stats_options = 'threads=1.5';
+.print == wrong: exact_distinct 2
+SET mpf_stats_options = 'exact_distinct=2';
 
 SET mpf_planner = 'cs_plus';
-SET mpf_hints = 'R(row, col), S(row, col), T(row, col), RN(row, col), RM(row, col)';
+SET mpf_hints = 'R(row, col), S(row, col), T(row, col), RN(row, col), RM(row, col), R2(row, col), S2(row, col), T2(row, col), RD(row, col)';
 SET mpf_cost = 'report';
 SET mpf_kernel_cost = 'min';
 .print == off: the statistics of the optimizer, no data statistics
@@ -67,14 +79,27 @@ EXPLAIN SELECT R.row AS i, T.col AS l, SUM(R.val * S.val * T.val) AS total FROM 
 SET mpf_stats_options = 'sample=1000000, budget=1000000000';
 EXPLAIN SELECT R.row AS i, T.col AS l, SUM(R.val * S.val * T.val) AS total FROM R, S, T
     WHERE R.col = S.row AND S.col = T.row GROUP BY R.row, T.col;
-RESET mpf_stats_options;
-.print == auto, gate 0: off
-SET mpf_stats = 'auto';
-SET mpf_stats_options = 'gate=0';
+.print == full, 4 threads: the same
+SET mpf_stats_options = 'threads=4';
 EXPLAIN SELECT R.row AS i, T.col AS l, SUM(R.val * S.val * T.val) AS total FROM R, S, T
     WHERE R.col = S.row AND S.col = T.row GROUP BY R.row, T.col;
-.print == auto, gate 1000: full
-SET mpf_stats_options = 'gate=1000';
+RESET mpf_stats_options;
+.print == full, sorted tables: the same, the distinct pairs of R2 and T2 from their order
+EXPLAIN SELECT R2.row AS i, T2.col AS l, SUM(R2.val * S2.val * T2.val) AS total FROM R2, S2, T2
+    WHERE R2.col = S2.row AND S2.col = T2.row GROUP BY R2.row, T2.col;
+.print == full, sorted with three repeated pairs: exact from the order
+EXPLAIN SELECT RD.row AS i, T.col AS l, SUM(RD.val * S.val * T.val) AS total FROM RD, S, T
+    WHERE RD.col = S.row AND S.col = T.row GROUP BY RD.row, T.col;
+.print == auto, the default max_ms (50 ms): full
+SET mpf_stats = 'auto';
+EXPLAIN SELECT R.row AS i, T.col AS l, SUM(R.val * S.val * T.val) AS total FROM R, S, T
+    WHERE R.col = S.row AND S.col = T.row GROUP BY R.row, T.col;
+.print == auto, max_ms 0: off, with no plans by off (no gate)
+SET mpf_stats_options = 'max_ms=0';
+EXPLAIN SELECT R.row AS i, T.col AS l, SUM(R.val * S.val * T.val) AS total FROM R, S, T
+    WHERE R.col = S.row AND S.col = T.row GROUP BY R.row, T.col;
+.print == auto, max_ms 0, gate 1000: full by the cheapest plan of off
+SET mpf_stats_options = 'max_ms=0, gate=1000';
 EXPLAIN SELECT R.row AS i, T.col AS l, SUM(R.val * S.val * T.val) AS total FROM R, S, T
     WHERE R.col = S.row AND S.col = T.row GROUP BY R.row, T.col;
 RESET mpf_stats_options;
@@ -98,12 +123,17 @@ EXPLAIN SELECT RN.row AS i, T.col AS l, SUM(RN.val * S.val * T.val) AS total FRO
 .print == a negative key
 EXPLAIN SELECT RM.row AS i, T.col AS l, SUM(RM.val * S.val * T.val) AS total FROM RM, S, T
     WHERE RM.col = S.row AND S.col = T.row GROUP BY RM.row, T.col;
-.print == the rows that the transaction sees: R with one more row, S without its first
+.print == the rows that the transaction sees: R with a pair twice, S without its first rows
 BEGIN;
 INSERT INTO R VALUES (299, 199, 1.0), (299, 199, 1.0);
 DELETE FROM S WHERE row = 0;
 EXPLAIN SELECT R.row AS i, T.col AS l, SUM(R.val * S.val * T.val) AS total FROM R, S, T
     WHERE R.col = S.row AND S.col = T.row GROUP BY R.row, T.col;
+.print == the same, exact distinct pairs, 4 threads
+SET mpf_stats_options = 'exact_distinct=1, threads=4';
+EXPLAIN SELECT R.row AS i, T.col AS l, SUM(R.val * S.val * T.val) AS total FROM R, S, T
+    WHERE R.col = S.row AND S.col = T.row GROUP BY R.row, T.col;
+RESET mpf_stats_options;
 ROLLBACK;
 
 .print == choose, full: runs the cheapest plan, which returns the result of the query
