@@ -214,6 +214,13 @@ static void CheckMpfForcePlan(ClientContext &context, SetScope scope, Value &par
 	}
 }
 
+static void CheckMpfRootAggregate(ClientContext &context, SetScope scope, Value &parameter) {
+	const auto mode = StringUtil::Lower(parameter.ToString());
+	if (mode != "keep" && mode != "omit") {
+		throw InvalidInputException("mpf_root_aggregate must be 'keep' or 'omit' (got '%s')", parameter.ToString());
+	}
+}
+
 static void CheckMpfCost(ClientContext &context, SetScope scope, Value &parameter) {
 	const auto mode = StringUtil::Lower(parameter.ToString());
 	if (mode != "off" && mode != "report" && mode != "choose") {
@@ -289,6 +296,13 @@ static void LoadInternal(ExtensionLoader &loader) {
 		    "The candidate plan of mpf_planner to run, or -1 to report all of them and run none (DuckDB's plan, "
 		    "or the cheapest one with mpf_cost = 'choose')",
 		    LogicalType::BIGINT, Value::BIGINT(-1), CheckMpfForcePlan
+		);
+		config.AddExtensionOption(
+		    "mpf_root_aggregate",
+		    "The aggregate of the query at the root of the MPF plans: 'omit' (dropped when the aggregates below "
+		    "already give one row per group, so that only the product is left; keys from mpf_hints never drop "
+		    "it) or 'keep' (always, as up to v43). Plans keep their numbers",
+		    LogicalType::VARCHAR, Value("omit"), CheckMpfRootAggregate
 		);
 		config.AddExtensionOption(
 		    "mpf_cost",

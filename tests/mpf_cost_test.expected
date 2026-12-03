@@ -23,7 +23,7 @@ setting,v40
 == report: the 7 plans with hints; on tables this small, DuckDB's joins are cheapest
 [mpf] plans: 7
 [mpf] cost weights: scan=0.5 proj=0.3 gb_in=1 gb_out=5 probe=1 build=3 join_out=1 spalm_in=2 dups=5 dense_out=0.1 spalm_out=0.15 n_spalm=10 lib_products=0.0017 lib_mn=0.14 carry=2
-[mpf] plan 0 (1 matmuls): A[v0,v2](J[v0](A[v0,v2](J[v1](S(R) S(S))) A[v0](S(T))))
+[mpf] plan 0 (1 matmuls): O[v0,v2](J[v0](A[v0,v2](J[v1](S(R) S(S))) A[v0](S(T))))
 [mpf] plan 1 (1 matmuls): A[v0,v2](J[v0](A[v0,v2](J[v1](S(R) S(S))) S(T)))
 [mpf] plan 2 (0 matmuls): A[v0,v2](J[v0](A[v0](S(T)) J[v1](S(R) S(S))))
 [mpf] plan 3 (0 matmuls): A[v0,v2](J[v0](J[v1](S(R) S(S)) S(T)))
@@ -34,7 +34,7 @@ setting,v40
 == report: without SPALM's fixed cost per call, a MatMul plan is cheapest
 [mpf] plans: 7
 [mpf] cost weights: scan=0.5 proj=0.3 gb_in=1 gb_out=5 probe=1 build=3 join_out=1 spalm_in=2 dups=5 dense_out=0.1 spalm_out=0.15 n_spalm=0 lib_products=0.0017 lib_mn=0.14 carry=2
-[mpf] plan 0 (1 matmuls): A[v0,v2](J[v0](A[v0,v2](J[v1](S(R) S(S))) A[v0](S(T))))
+[mpf] plan 0 (1 matmuls): O[v0,v2](J[v0](A[v0,v2](J[v1](S(R) S(S))) A[v0](S(T))))
 [mpf] plan 1 (1 matmuls): A[v0,v2](J[v0](A[v0,v2](J[v1](S(R) S(S))) S(T)))
 [mpf] plan 2 (0 matmuls): A[v0,v2](J[v0](A[v0](S(T)) J[v1](S(R) S(S))))
 [mpf] plan 3 (0 matmuls): A[v0,v2](J[v0](J[v1](S(R) S(S)) S(T)))
@@ -44,20 +44,20 @@ setting,v40
 [mpf] cheapest: plan 5
 == top_k 1: one subplan per class, so one plan
 [mpf] plans: 1
-[mpf] pruned with top_k 1, ratio 0: kept 4 of 5 subplans in 4 classes, and 1 of 6 plans
+[mpf] pruned with top_k 1, ratio 0: kept 5 of 5 subplans in 5 classes, and 1 of 7 plans
 [mpf] cost weights: scan=0.5 proj=0.3 gb_in=1 gb_out=5 probe=1 build=3 join_out=1 spalm_in=2 dups=5 dense_out=0.1 spalm_out=0.15 n_spalm=0 lib_products=0.0017 lib_mn=0.14 carry=2
 [mpf] plan 0 (1 matmuls): A[v0,v2](J[v1](J[v0](S(S) S(T)) S(R)))
 [mpf] cheapest: plan 0
 == top_k 2
 [mpf] plans: 2
-[mpf] pruned with top_k 2, ratio 0: kept 5 of 5 subplans in 4 classes, and 2 of 7 plans
+[mpf] pruned with top_k 2, ratio 0: kept 5 of 5 subplans in 5 classes, and 2 of 7 plans
 [mpf] cost weights: scan=0.5 proj=0.3 gb_in=1 gb_out=5 probe=1 build=3 join_out=1 spalm_in=2 dups=5 dense_out=0.1 spalm_out=0.15 n_spalm=0 lib_products=0.0017 lib_mn=0.14 carry=2
 [mpf] plan 0 (1 matmuls): A[v0,v2](J[v1](J[v0](S(S) S(T)) S(R)))
 [mpf] plan 1 (1 matmuls): A[v0,v2](J[v1](P[v0,v1](J[v0](A[v0](S(T)) S(S))) S(R)))
 [mpf] cheapest: plan 0
 == ratio 2: the subplans and plans within twice the best of their class
 [mpf] plans: 3
-[mpf] pruned with top_k 0, ratio 2: kept 5 of 5 subplans in 4 classes, and 3 of 7 plans
+[mpf] pruned with top_k 0, ratio 2: kept 5 of 5 subplans in 5 classes, and 3 of 7 plans
 [mpf] cost weights: scan=0.5 proj=0.3 gb_in=1 gb_out=5 probe=1 build=3 join_out=1 spalm_in=2 dups=5 dense_out=0.1 spalm_out=0.15 n_spalm=0 lib_products=0.0017 lib_mn=0.14 carry=2
 [mpf] plan 0 (1 matmuls): A[v0,v2](J[v1](A[v0,v1](J[v0](S(S) S(T))) S(R)))
 [mpf] plan 1 (1 matmuls): A[v0,v2](J[v1](J[v0](S(S) S(T)) S(R)))
@@ -66,7 +66,7 @@ setting,v40
 == choose: runs the cheapest plan, which returns the result of the query
 [mpf] plans: 7
 [mpf] cost weights: scan=0.5 proj=0.3 gb_in=1 gb_out=5 probe=1 build=3 join_out=1 spalm_in=2 dups=5 dense_out=0.1 spalm_out=0.15 n_spalm=0 lib_products=0.0017 lib_mn=0.14 carry=2
-[mpf] plan 0 (1 matmuls): A[v0,v2](J[v0](A[v0,v2](J[v1](S(R) S(S))) A[v0](S(T))))
+[mpf] plan 0 (1 matmuls): O[v0,v2](J[v0](A[v0,v2](J[v1](S(R) S(S))) A[v0](S(T))))
 [mpf] plan 1 (1 matmuls): A[v0,v2](J[v0](A[v0,v2](J[v1](S(R) S(S))) S(T)))
 [mpf] plan 2 (0 matmuls): A[v0,v2](J[v0](A[v0](S(T)) J[v1](S(R) S(S))))
 [mpf] plan 3 (0 matmuls): A[v0,v2](J[v0](J[v1](S(R) S(S)) S(T)))
@@ -79,7 +79,7 @@ differences,0
 == choose with the default weights
 [mpf] plans: 7
 [mpf] cost weights: scan=0.5 proj=0.3 gb_in=1 gb_out=5 probe=1 build=3 join_out=1 spalm_in=2 dups=5 dense_out=0.1 spalm_out=0.15 n_spalm=10 lib_products=0.0017 lib_mn=0.14 carry=2
-[mpf] plan 0 (1 matmuls): A[v0,v2](J[v0](A[v0,v2](J[v1](S(R) S(S))) A[v0](S(T))))
+[mpf] plan 0 (1 matmuls): O[v0,v2](J[v0](A[v0,v2](J[v1](S(R) S(S))) A[v0](S(T))))
 [mpf] plan 1 (1 matmuls): A[v0,v2](J[v0](A[v0,v2](J[v1](S(R) S(S))) S(T)))
 [mpf] plan 2 (0 matmuls): A[v0,v2](J[v0](A[v0](S(T)) J[v1](S(R) S(S))))
 [mpf] plan 3 (0 matmuls): A[v0,v2](J[v0](J[v1](S(R) S(S)) S(T)))
@@ -91,7 +91,7 @@ differences,0
 differences,0
 == choose, and top_k 2
 [mpf] plans: 2
-[mpf] pruned with top_k 2, ratio 0: kept 5 of 5 subplans in 4 classes, and 2 of 7 plans
+[mpf] pruned with top_k 2, ratio 0: kept 5 of 5 subplans in 5 classes, and 2 of 7 plans
 [mpf] cost weights: scan=0.5 proj=0.3 gb_in=1 gb_out=5 probe=1 build=3 join_out=1 spalm_in=2 dups=5 dense_out=0.1 spalm_out=0.15 n_spalm=0 lib_products=0.0017 lib_mn=0.14 carry=2
 [mpf] plan 0 (1 matmuls): A[v0,v2](J[v1](J[v0](S(S) S(T)) S(R)))
 [mpf] plan 1 (1 matmuls): A[v0,v2](J[v1](P[v0,v1](J[v0](A[v0](S(T)) S(S))) S(R)))
@@ -100,7 +100,7 @@ differences,0
 differences,0
 == a forced plan comes first, and is a plan of the pruned list
 [mpf] plans: 2
-[mpf] pruned with top_k 2, ratio 0: kept 5 of 5 subplans in 4 classes, and 2 of 7 plans
+[mpf] pruned with top_k 2, ratio 0: kept 5 of 5 subplans in 5 classes, and 2 of 7 plans
 [mpf] cost weights: scan=0.5 proj=0.3 gb_in=1 gb_out=5 probe=1 build=3 join_out=1 spalm_in=2 dups=5 dense_out=0.1 spalm_out=0.15 n_spalm=0 lib_products=0.0017 lib_mn=0.14 carry=2
 [mpf] plan 1 (1 matmuls): A[v0,v2](J[v1](P[v0,v1](J[v0](A[v0](S(T)) S(S))) S(R)))
 differences,0
@@ -108,7 +108,7 @@ differences,0
 [mpf] plans: 7
 [mpf] cost weights: scan=0.5 proj=0.3 gb_in=1 gb_out=5 probe=1 build=3 join_out=1 spalm_in=2 dups=5 dense_out=0.1 spalm_out=0.15 n_spalm=10 lib_products=0.0017 lib_mn=0.14 d_products=8e-05 d_mn=0.228 d_nnz=0.126 d_input=0.078 d_call=1.62 s_products=0.00015 s_mn=0.0044 s_nnz=0.028 s_input=0.062 s_call=2.95 carry=2
 [mpf] kernel cost: dense (a model per kernel in place of dense_out, spalm_out, lib_products and lib_mn; the library still chooses the kernel that runs)
-[mpf] plan 0 (1 matmuls): A[v0,v2](J[v0](A[v0,v2](J[v1](S(R) S(S))) A[v0](S(T))))
+[mpf] plan 0 (1 matmuls): O[v0,v2](J[v0](A[v0,v2](J[v1](S(R) S(S))) A[v0](S(T))))
 [mpf] kernel of plan 0, matmul 0 A[v0,v2] -> dense
 [mpf] plan 1 (1 matmuls): A[v0,v2](J[v0](A[v0,v2](J[v1](S(R) S(S))) S(T)))
 [mpf] kernel of plan 1, matmul 0 A[v0,v2] -> dense
@@ -125,7 +125,7 @@ differences,0
 [mpf] plans: 7
 [mpf] cost weights: scan=0.5 proj=0.3 gb_in=1 gb_out=5 probe=1 build=3 join_out=1 spalm_in=2 dups=5 dense_out=0.1 spalm_out=0.15 n_spalm=10 lib_products=0.0017 lib_mn=0.14 d_products=8e-05 d_mn=0.228 d_nnz=0.126 d_input=0.078 d_call=1.62 s_products=0.00015 s_mn=0.0044 s_nnz=0.028 s_input=0.062 s_call=2.95 carry=2
 [mpf] kernel cost: sparse (a model per kernel in place of dense_out, spalm_out, lib_products and lib_mn; the library still chooses the kernel that runs)
-[mpf] plan 0 (1 matmuls): A[v0,v2](J[v0](A[v0,v2](J[v1](S(R) S(S))) A[v0](S(T))))
+[mpf] plan 0 (1 matmuls): O[v0,v2](J[v0](A[v0,v2](J[v1](S(R) S(S))) A[v0](S(T))))
 [mpf] kernel of plan 0, matmul 0 A[v0,v2] -> sparse
 [mpf] plan 1 (1 matmuls): A[v0,v2](J[v0](A[v0,v2](J[v1](S(R) S(S))) S(T)))
 [mpf] kernel of plan 1, matmul 0 A[v0,v2] -> sparse
@@ -142,7 +142,7 @@ differences,0
 [mpf] plans: 7
 [mpf] cost weights: scan=0.5 proj=0.3 gb_in=1 gb_out=5 probe=1 build=3 join_out=1 spalm_in=2 dups=5 dense_out=0.1 spalm_out=0.15 n_spalm=10 lib_products=0.0017 lib_mn=0.14 d_products=8e-05 d_mn=0.228 d_nnz=0.126 d_input=0.078 d_call=1000 s_products=0.00015 s_mn=0.0044 s_nnz=0.028 s_input=0.062 s_call=2.95 carry=2
 [mpf] kernel cost: min (a model per kernel in place of dense_out, spalm_out, lib_products and lib_mn; the library still chooses the kernel that runs)
-[mpf] plan 0 (1 matmuls): A[v0,v2](J[v0](A[v0,v2](J[v1](S(R) S(S))) A[v0](S(T))))
+[mpf] plan 0 (1 matmuls): O[v0,v2](J[v0](A[v0,v2](J[v1](S(R) S(S))) A[v0](S(T))))
 [mpf] kernel of plan 0, matmul 0 A[v0,v2] -> sparse
 [mpf] plan 1 (1 matmuls): A[v0,v2](J[v0](A[v0,v2](J[v1](S(R) S(S))) S(T)))
 [mpf] kernel of plan 1, matmul 0 A[v0,v2] -> sparse
@@ -159,7 +159,7 @@ differences,0
 [mpf] plans: 7
 [mpf] cost weights: scan=0.5 proj=0.3 gb_in=1 gb_out=5 probe=1 build=3 join_out=1 spalm_in=2 dups=5 dense_out=0.1 spalm_out=0.15 n_spalm=10 lib_products=0.0017 lib_mn=0.14 d_products=8e-05 d_mn=0.228 d_nnz=0.126 d_input=0.078 d_call=1.62 s_products=0.00015 s_mn=0.0044 s_nnz=0.028 s_input=0.062 s_call=1000 carry=2
 [mpf] kernel cost: min (a model per kernel in place of dense_out, spalm_out, lib_products and lib_mn; the library still chooses the kernel that runs)
-[mpf] plan 0 (1 matmuls): A[v0,v2](J[v0](A[v0,v2](J[v1](S(R) S(S))) A[v0](S(T))))
+[mpf] plan 0 (1 matmuls): O[v0,v2](J[v0](A[v0,v2](J[v1](S(R) S(S))) A[v0](S(T))))
 [mpf] kernel of plan 0, matmul 0 A[v0,v2] -> dense
 [mpf] plan 1 (1 matmuls): A[v0,v2](J[v0](A[v0,v2](J[v1](S(R) S(S))) S(T)))
 [mpf] kernel of plan 1, matmul 0 A[v0,v2] -> dense
@@ -176,7 +176,7 @@ differences,0
 [mpf] plans: 7
 [mpf] cost weights: scan=0.5 proj=0.3 gb_in=1 gb_out=5 probe=1 build=3 join_out=1 spalm_in=2 dups=5 dense_out=0.1 spalm_out=0.15 n_spalm=0 lib_products=0.0017 lib_mn=0.14 d_products=8e-05 d_mn=0.228 d_nnz=0.126 d_input=0.078 d_call=0 s_products=0.00015 s_mn=0.0044 s_nnz=0.028 s_input=0.062 s_call=0 carry=2
 [mpf] kernel cost: min (a model per kernel in place of dense_out, spalm_out, lib_products and lib_mn; the library still chooses the kernel that runs)
-[mpf] plan 0 (1 matmuls): A[v0,v2](J[v0](A[v0,v2](J[v1](S(R) S(S))) A[v0](S(T))))
+[mpf] plan 0 (1 matmuls): O[v0,v2](J[v0](A[v0,v2](J[v1](S(R) S(S))) A[v0](S(T))))
 [mpf] kernel of plan 0, matmul 0 A[v0,v2] -> sparse
 [mpf] plan 1 (1 matmuls): A[v0,v2](J[v0](A[v0,v2](J[v1](S(R) S(S))) S(T)))
 [mpf] kernel of plan 1, matmul 0 A[v0,v2] -> sparse
@@ -190,7 +190,7 @@ differences,0
 [mpf] kernel of plan 6, matmul 0 A[v0,v2] -> sparse
 [mpf] cheapest: plan 5
 [mpf] plans: 1
-[mpf] pruned with top_k 1, ratio 0: kept 4 of 5 subplans in 4 classes, and 1 of 6 plans
+[mpf] pruned with top_k 1, ratio 0: kept 5 of 5 subplans in 5 classes, and 1 of 7 plans
 [mpf] cost weights: scan=0.5 proj=0.3 gb_in=1 gb_out=5 probe=1 build=3 join_out=1 spalm_in=2 dups=5 dense_out=0.1 spalm_out=0.15 n_spalm=0 lib_products=0.0017 lib_mn=0.14 d_products=8e-05 d_mn=0.228 d_nnz=0.126 d_input=0.078 d_call=0 s_products=0.00015 s_mn=0.0044 s_nnz=0.028 s_input=0.062 s_call=0 carry=2
 [mpf] kernel cost: min (a model per kernel in place of dense_out, spalm_out, lib_products and lib_mn; the library still chooses the kernel that runs)
 [mpf] plan 0 (1 matmuls): A[v0,v2](J[v1](J[v0](S(S) S(T)) S(R)))
@@ -200,7 +200,7 @@ differences,0
 [mpf] plans: 7
 [mpf] cost weights: scan=0.5 proj=0.3 gb_in=1 gb_out=5 probe=1 build=3 join_out=1 spalm_in=2 dups=5 dense_out=0.1 spalm_out=0.15 n_spalm=0 lib_products=0.0017 lib_mn=0.14 d_products=8e-05 d_mn=0.228 d_nnz=0.126 d_input=0.078 d_call=0 s_products=0.00015 s_mn=0.0044 s_nnz=0.028 s_input=0.062 s_call=0 carry=2
 [mpf] kernel cost: min (a model per kernel in place of dense_out, spalm_out, lib_products and lib_mn; the library still chooses the kernel that runs)
-[mpf] plan 0 (1 matmuls): A[v0,v2](J[v0](A[v0,v2](J[v1](S(R) S(S))) A[v0](S(T))))
+[mpf] plan 0 (1 matmuls): O[v0,v2](J[v0](A[v0,v2](J[v1](S(R) S(S))) A[v0](S(T))))
 [mpf] kernel of plan 0, matmul 0 A[v0,v2] -> sparse
 [mpf] plan 1 (1 matmuls): A[v0,v2](J[v0](A[v0,v2](J[v1](S(R) S(S))) S(T)))
 [mpf] kernel of plan 1, matmul 0 A[v0,v2] -> sparse

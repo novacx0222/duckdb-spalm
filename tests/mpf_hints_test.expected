@@ -50,13 +50,13 @@ hints,
 [mpf]   S(v0, v1) measures [v] keys []
 [mpf]   T(v0) measures [] keys []
 [mpf] plans: 30
-[mpf] plan 0 (1 matmuls): A[v0,v2](J[v0](A[v0,v2](J[v1](A[v0,v1](S(S)) A[v1,v2](S(R)))) A[v0](S(T))))
+[mpf] plan 0 (1 matmuls): O[v0,v2](J[v0](A[v0,v2](J[v1](A[v0,v1](S(S)) A[v1,v2](S(R)))) A[v0](S(T))))
 [mpf] plan 1 (1 matmuls): A[v0,v2](J[v0](A[v0,v2](J[v1](A[v0,v1](S(S)) A[v1,v2](S(R)))) S(T)))
-[mpf] plan 2 (1 matmuls): A[v0,v2](J[v0](A[v0,v2](J[v1](A[v0,v1](S(S)) S(R))) A[v0](S(T))))
+[mpf] plan 2 (1 matmuls): O[v0,v2](J[v0](A[v0,v2](J[v1](A[v0,v1](S(S)) S(R))) A[v0](S(T))))
 [mpf] plan 3 (1 matmuls): A[v0,v2](J[v0](A[v0,v2](J[v1](A[v0,v1](S(S)) S(R))) S(T)))
-[mpf] plan 4 (1 matmuls): A[v0,v2](J[v0](A[v0,v2](J[v1](A[v1,v2](S(R)) S(S))) A[v0](S(T))))
+[mpf] plan 4 (1 matmuls): O[v0,v2](J[v0](A[v0,v2](J[v1](A[v1,v2](S(R)) S(S))) A[v0](S(T))))
 [mpf] plan 5 (1 matmuls): A[v0,v2](J[v0](A[v0,v2](J[v1](A[v1,v2](S(R)) S(S))) S(T)))
-[mpf] plan 6 (1 matmuls): A[v0,v2](J[v0](A[v0,v2](J[v1](S(R) S(S))) A[v0](S(T))))
+[mpf] plan 6 (1 matmuls): O[v0,v2](J[v0](A[v0,v2](J[v1](S(R) S(S))) A[v0](S(T))))
 [mpf] plan 7 (1 matmuls): A[v0,v2](J[v0](A[v0,v2](J[v1](S(R) S(S))) S(T)))
 [mpf] plan 8 (0 matmuls): A[v0,v2](J[v0](A[v0](S(T)) J[v1](A[v0,v1](S(S)) A[v1,v2](S(R)))))
 [mpf] plan 9 (0 matmuls): A[v0,v2](J[v0](A[v0](S(T)) J[v1](A[v0,v1](S(S)) S(R))))
@@ -95,13 +95,13 @@ rows,5
 [mpf]   S(v0, v1) measures [v] keys []
 [mpf]   T(v0) measures [] keys []
 [mpf] plans: 30
-[mpf] plan 0 (1 matmuls): A[v0,v2](J[v0](A[v0,v2](J[v1](A[v0,v1](S(S)) A[v1,v2](S(R)))) A[v0](S(T))))
+[mpf] plan 0 (1 matmuls): O[v0,v2](J[v0](A[v0,v2](J[v1](A[v0,v1](S(S)) A[v1,v2](S(R)))) A[v0](S(T))))
 [mpf] plan 1 (1 matmuls): A[v0,v2](J[v0](A[v0,v2](J[v1](A[v0,v1](S(S)) A[v1,v2](S(R)))) S(T)))
-[mpf] plan 2 (1 matmuls): A[v0,v2](J[v0](A[v0,v2](J[v1](A[v0,v1](S(S)) S(R))) A[v0](S(T))))
+[mpf] plan 2 (1 matmuls): O[v0,v2](J[v0](A[v0,v2](J[v1](A[v0,v1](S(S)) S(R))) A[v0](S(T))))
 [mpf] plan 3 (1 matmuls): A[v0,v2](J[v0](A[v0,v2](J[v1](A[v0,v1](S(S)) S(R))) S(T)))
-[mpf] plan 4 (1 matmuls): A[v0,v2](J[v0](A[v0,v2](J[v1](A[v1,v2](S(R)) S(S))) A[v0](S(T))))
+[mpf] plan 4 (1 matmuls): O[v0,v2](J[v0](A[v0,v2](J[v1](A[v1,v2](S(R)) S(S))) A[v0](S(T))))
 [mpf] plan 5 (1 matmuls): A[v0,v2](J[v0](A[v0,v2](J[v1](A[v1,v2](S(R)) S(S))) S(T)))
-[mpf] plan 6 (1 matmuls): A[v0,v2](J[v0](A[v0,v2](J[v1](S(R) S(S))) A[v0](S(T))))
+[mpf] plan 6 (1 matmuls): O[v0,v2](J[v0](A[v0,v2](J[v1](S(R) S(S))) A[v0](S(T))))
 [mpf] plan 7 (1 matmuls): A[v0,v2](J[v0](A[v0,v2](J[v1](S(R) S(S))) S(T)))
 [mpf] plan 8 (0 matmuls): A[v0,v2](J[v0](A[v0](S(T)) J[v1](A[v0,v1](S(S)) A[v1,v2](S(R)))))
 [mpf] plan 9 (0 matmuls): A[v0,v2](J[v0](A[v0](S(T)) J[v1](A[v0,v1](S(S)) S(R))))
@@ -169,7 +169,7 @@ differences,0
 [mpf]   S(v0, v1) measures [v] keys [(v1, v0)]
 [mpf]   T(v0) measures [] keys []
 [mpf] plans: 7
-[mpf] plan 0 (1 matmuls): A[v0,v2](J[v0](A[v0,v2](J[v1](S(R) S(S))) A[v0](S(T))))
+[mpf] plan 0 (1 matmuls): O[v0,v2](J[v0](A[v0,v2](J[v1](S(R) S(S))) A[v0](S(T))))
 differences,0
 [mpf]   R(v1, v2) measures [u] keys [(v2, v1)]
 [mpf]   S(v0, v1) measures [v] keys [(v1, v0)]
@@ -269,7 +269,7 @@ differences,0
 [mpf]   S(v0, v1) measures [v] keys []
 [mpf]   T(v0) measures [] keys []
 [mpf] plans: 30
-[mpf] plan 0 (1 matmuls): A[v0,v2](J[v0](A[v0,v2](J[v1](A[v0,v1](S(S)) A[v1,v2](S(R)))) A[v0](S(T))))
+[mpf] plan 0 (1 matmuls): O[v0,v2](J[v0](A[v0,v2](J[v1](A[v0,v1](S(S)) A[v1,v2](S(R)))) A[v0](S(T))))
 differences,0
 [mpf]   R(v1, v2) measures [u] keys []
 [mpf]   S(v0, v1) measures [v] keys []
@@ -281,7 +281,7 @@ differences,0
 [mpf]   S(v0, v1) measures [v] keys []
 [mpf]   T(v0) measures [] keys []
 [mpf] plans: 30
-[mpf] plan 2 (1 matmuls): A[v0,v2](J[v0](A[v0,v2](J[v1](A[v0,v1](S(S)) S(R))) A[v0](S(T))))
+[mpf] plan 2 (1 matmuls): O[v0,v2](J[v0](A[v0,v2](J[v1](A[v0,v1](S(S)) S(R))) A[v0](S(T))))
 differences,0
 [mpf]   R(v1, v2) measures [u] keys []
 [mpf]   S(v0, v1) measures [v] keys []
@@ -293,7 +293,7 @@ differences,0
 [mpf]   S(v0, v1) measures [v] keys []
 [mpf]   T(v0) measures [] keys []
 [mpf] plans: 30
-[mpf] plan 4 (1 matmuls): A[v0,v2](J[v0](A[v0,v2](J[v1](A[v1,v2](S(R)) S(S))) A[v0](S(T))))
+[mpf] plan 4 (1 matmuls): O[v0,v2](J[v0](A[v0,v2](J[v1](A[v1,v2](S(R)) S(S))) A[v0](S(T))))
 differences,0
 [mpf]   R(v1, v2) measures [u] keys []
 [mpf]   S(v0, v1) measures [v] keys []
@@ -305,7 +305,7 @@ differences,0
 [mpf]   S(v0, v1) measures [v] keys []
 [mpf]   T(v0) measures [] keys []
 [mpf] plans: 30
-[mpf] plan 6 (1 matmuls): A[v0,v2](J[v0](A[v0,v2](J[v1](S(R) S(S))) A[v0](S(T))))
+[mpf] plan 6 (1 matmuls): O[v0,v2](J[v0](A[v0,v2](J[v1](S(R) S(S))) A[v0](S(T))))
 differences,0
 [mpf]   R(v1, v2) measures [u] keys []
 [mpf]   S(v0, v1) measures [v] keys []
@@ -469,7 +469,7 @@ differences,0
 [mpf]   S(v0, v1) measures [v] keys [(v1, v0)]
 [mpf]   T(v0) measures [] keys []
 [mpf] plans: 7
-[mpf] plan 0 (1 matmuls): A[v0,v2](J[v0](A[v0,v2](J[v1](S(R) S(S))) A[v0](S(T))))
+[mpf] plan 0 (1 matmuls): O[v0,v2](J[v0](A[v0,v2](J[v1](S(R) S(S))) A[v0](S(T))))
 differences,0
 [mpf]   R(v1, v2) measures [u] keys [(v2)]
 [mpf]   S(v0, v1) measures [v] keys [(v1, v0)]
@@ -531,7 +531,7 @@ differences,0
 [mpf]   S(v0, v1) measures [v] keys [(v1, v0)]
 [mpf]   T(v0) measures [] keys []
 [mpf] plans: 7
-[mpf] plan 0 (1 matmuls): A[v0,v2](J[v0](A[v0,v2](J[v1](S(R) S(S))) A[v0](S(T))))
+[mpf] plan 0 (1 matmuls): O[v0,v2](J[v0](A[v0,v2](J[v1](S(R) S(S))) A[v0](S(T))))
 differences,0
 [mpf]   R(v1, v2) measures [u] keys [(v2, v1)]
 [mpf]   S(v0, v1) measures [v] keys [(v1, v0)]
@@ -593,7 +593,7 @@ differences,0
 [mpf]   S(v0, v1) measures [v] keys [(v1, v0)]
 [mpf]   T(v0) measures [] keys []
 [mpf] plans: 14
-[mpf] plan 0 (1 matmuls): A[v0,v2](J[v0](A[v0,v2](J[v1](A[v1,v2](S(R)) S(S))) A[v0](S(T))))
+[mpf] plan 0 (1 matmuls): O[v0,v2](J[v0](A[v0,v2](J[v1](A[v1,v2](S(R)) S(S))) A[v0](S(T))))
 differences,0
 [mpf]   R(v1, v2) measures [u] keys []
 [mpf]   S(v0, v1) measures [v] keys [(v1, v0)]
@@ -605,7 +605,7 @@ differences,0
 [mpf]   S(v0, v1) measures [v] keys [(v1, v0)]
 [mpf]   T(v0) measures [] keys []
 [mpf] plans: 14
-[mpf] plan 2 (1 matmuls): A[v0,v2](J[v0](A[v0,v2](J[v1](S(R) S(S))) A[v0](S(T))))
+[mpf] plan 2 (1 matmuls): O[v0,v2](J[v0](A[v0,v2](J[v1](S(R) S(S))) A[v0](S(T))))
 differences,0
 [mpf]   R(v1, v2) measures [u] keys []
 [mpf]   S(v0, v1) measures [v] keys [(v1, v0)]
@@ -1163,7 +1163,7 @@ differences,0
 [mpf]   S(v0, v1) measures [v] keys [(v1, v0)]
 [mpf]   T(v0) measures [] keys []
 [mpf] plans: 7
-[mpf] plan 0 (1 matmuls): A[v0,v2](J[v0](A[v0,v2](J[v1](S(R) S(S))) A[v0](S(T))))
+[mpf] plan 0 (1 matmuls): O[v0,v2](J[v0](A[v0,v2](J[v1](S(R) S(S))) A[v0](S(T))))
 differences,0
 [mpf]   R(v1, v2) measures [u] keys [(v2, v1)]
 [mpf]   S(v0, v1) measures [v] keys [(v1, v0)]
@@ -1225,7 +1225,7 @@ differences,0
 [mpf]   S(v0, v1) measures [v] keys [(v1, v0)]
 [mpf]   T(v0) measures [] keys []
 [mpf] plans: 7
-[mpf] plan 0 (1 matmuls): A[v0,v2](J[v0](A[v0,v2](J[v1](S(R) S(S))) A[v0](S(T))))
+[mpf] plan 0 (1 matmuls): O[v0,v2](J[v0](A[v0,v2](J[v1](S(R) S(S))) A[v0](S(T))))
 differences,0
 [mpf]   R(v1, v2) measures [u] keys [(v2, v1)]
 [mpf]   S(v0, v1) measures [v] keys [(v1, v0)]
@@ -1299,7 +1299,7 @@ differences,0
 [mpf]   S(v0, v1) measures [v] keys [(v1, v0)]
 [mpf]   T(v0) measures [] keys []
 [mpf] plans: 7
-[mpf] plan 0 (1 matmuls): A[v0,v2](J[v0](A[v0,v2](J[v1](S(R) S(S))) A[v0](S(T))))
+[mpf] plan 0 (1 matmuls): O[v0,v2](J[v0](A[v0,v2](J[v1](S(R) S(S))) A[v0](S(T))))
 differences,0
 [mpf]   R(v1, v2) measures [u] keys [(v2, v1)]
 [mpf]   S(v0, v1) measures [v] keys [(v1, v0)]
@@ -1361,7 +1361,7 @@ differences,0
 [mpf]   S(v0, v1) measures [v] keys [(v1, v0)]
 [mpf]   T(v0) measures [] keys []
 [mpf] plans: 14
-[mpf] plan 0 (1 matmuls): A[v0,v2](J[v0](A[v0,v2](J[v1](A[v1,v2](S(PROJECTION)) S(S))) A[v0](S(T))))
+[mpf] plan 0 (1 matmuls): O[v0,v2](J[v0](A[v0,v2](J[v1](A[v1,v2](S(PROJECTION)) S(S))) A[v0](S(T))))
 differences,0
 [mpf]   PROJECTION(v1, v2) measures [u] keys []
 [mpf]   S(v0, v1) measures [v] keys [(v1, v0)]
@@ -1373,7 +1373,7 @@ differences,0
 [mpf]   S(v0, v1) measures [v] keys [(v1, v0)]
 [mpf]   T(v0) measures [] keys []
 [mpf] plans: 14
-[mpf] plan 2 (1 matmuls): A[v0,v2](J[v0](A[v0,v2](J[v1](S(PROJECTION) S(S))) A[v0](S(T))))
+[mpf] plan 2 (1 matmuls): O[v0,v2](J[v0](A[v0,v2](J[v1](S(PROJECTION) S(S))) A[v0](S(T))))
 differences,0
 [mpf]   PROJECTION(v1, v2) measures [u] keys []
 [mpf]   S(v0, v1) measures [v] keys [(v1, v0)]

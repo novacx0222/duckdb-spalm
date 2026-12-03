@@ -1,0 +1,195 @@
+== wrong: an unknown mode
+Invalid Input Error: mpf_root_aggregate must be 'keep' or 'omit' (got 'drop')
+== the default omits it
+mode,omit
+rows,5
+== RST with hints, keep: all plans
+[mpf] plan 0 (1 matmuls): A[v0,v2](J[v0](A[v0,v2](J[v1](S(R) S(S))) A[v0](S(T))))
+[mpf] plan 1 (1 matmuls): A[v0,v2](J[v0](A[v0,v2](J[v1](S(R) S(S))) S(T)))
+[mpf] plan 2 (0 matmuls): A[v0,v2](J[v0](A[v0](S(T)) J[v1](S(R) S(S))))
+[mpf] plan 3 (0 matmuls): A[v0,v2](J[v0](J[v1](S(R) S(S)) S(T)))
+[mpf] plan 4 (1 matmuls): A[v0,v2](J[v1](A[v0,v1](J[v0](S(S) S(T))) S(R)))
+[mpf] plan 5 (1 matmuls): A[v0,v2](J[v1](J[v0](S(S) S(T)) S(R)))
+[mpf] plan 6 (1 matmuls): A[v0,v2](J[v1](P[v0,v1](J[v0](A[v0](S(T)) S(S))) S(R)))
+HASH_GROUP_BY
+== RST with hints, omit: all plans, with the same numbers
+[mpf] plan 0 (1 matmuls): O[v0,v2](J[v0](A[v0,v2](J[v1](S(R) S(S))) A[v0](S(T))))
+[mpf] plan 1 (1 matmuls): A[v0,v2](J[v0](A[v0,v2](J[v1](S(R) S(S))) S(T)))
+[mpf] plan 2 (0 matmuls): A[v0,v2](J[v0](A[v0](S(T)) J[v1](S(R) S(S))))
+[mpf] plan 3 (0 matmuls): A[v0,v2](J[v0](J[v1](S(R) S(S)) S(T)))
+[mpf] plan 4 (1 matmuls): A[v0,v2](J[v1](A[v0,v1](J[v0](S(S) S(T))) S(R)))
+[mpf] plan 5 (1 matmuls): A[v0,v2](J[v1](J[v0](S(S) S(T)) S(R)))
+[mpf] plan 6 (1 matmuls): A[v0,v2](J[v1](P[v0,v1](J[v0](A[v0](S(T)) S(S))) S(R)))
+HASH_GROUP_BY
+== RST with hints, keep, plan 0: three aggregates
+[mpf] plan 0 (1 matmuls): A[v0,v2](J[v0](A[v0,v2](J[v1](S(R) S(S))) A[v0](S(T))))
+HASH_GROUP_BY
+HASH_GROUP_BY
+HASH_GROUP_BY
+== RST with hints, omit, plan 0: two aggregates
+[mpf] plan 0 (1 matmuls): O[v0,v2](J[v0](A[v0,v2](J[v1](S(R) S(S))) A[v0](S(T))))
+HASH_GROUP_BY
+HASH_GROUP_BY
+== RST with hints, omit, plan 0 with SPALM: the MatMul stays
+[mpf] plan 0 (1 matmuls): O[v0,v2](J[v0](A[v0,v2](J[v1](S(R) S(S))) A[v0](S(T))))
+HASH_GROUP_BY
+PHYSICAL_SPALM
+== RST with hints, omit: every plan
+[mpf] plan 0 (1 matmuls): O[v0,v2](J[v0](A[v0,v2](J[v1](S(R) S(S))) A[v0](S(T))))
+differences,0
+[mpf] plan 1 (1 matmuls): A[v0,v2](J[v0](A[v0,v2](J[v1](S(R) S(S))) S(T)))
+differences,0
+[mpf] plan 2 (0 matmuls): A[v0,v2](J[v0](A[v0](S(T)) J[v1](S(R) S(S))))
+differences,0
+[mpf] plan 3 (0 matmuls): A[v0,v2](J[v0](J[v1](S(R) S(S)) S(T)))
+differences,0
+[mpf] plan 4 (1 matmuls): A[v0,v2](J[v1](A[v0,v1](J[v0](S(S) S(T))) S(R)))
+differences,0
+[mpf] plan 5 (1 matmuls): A[v0,v2](J[v1](J[v0](S(S) S(T)) S(R)))
+differences,0
+[mpf] plan 6 (1 matmuls): A[v0,v2](J[v1](P[v0,v1](J[v0](A[v0](S(T)) S(S))) S(R)))
+differences,0
+== RST with a wrong key on T, omit: all plans
+[mpf] plan 0 (1 matmuls): A[v0,v2](J[v0](A[v0,v2](J[v1](S(R) S(S))) S(T)))
+[mpf] plan 1 (0 matmuls): A[v0,v2](J[v0](J[v1](S(R) S(S)) S(T)))
+[mpf] plan 2 (1 matmuls): A[v0,v2](J[v1](J[v0](S(S) S(T)) S(R)))
+HASH_GROUP_BY
+== RST with a wrong key on T, omit: every plan
+[mpf] plan 0 (1 matmuls): A[v0,v2](J[v0](A[v0,v2](J[v1](S(R) S(S))) S(T)))
+differences,0
+[mpf] plan 1 (0 matmuls): A[v0,v2](J[v0](J[v1](S(R) S(S)) S(T)))
+differences,0
+[mpf] plan 2 (1 matmuls): A[v0,v2](J[v1](J[v0](S(S) S(T)) S(R)))
+differences,0
+rows,5
+== RSWU without hints, keep: all plans
+[mpf] plan 0 (0 matmuls): A[v1,v3](J[v0](A[v0,v1,v3](J[v1](J[v2](S(R) S(S)) S(W))) S(U)))
+[mpf] plan 1 (0 matmuls): A[v1,v3](J[v0](A[v0,v1,v3](J[v2](J[v1](S(S) S(W)) S(R))) S(U)))
+[mpf] plan 2 (1 matmuls): A[v1,v3](J[v0](J[v1](A[v1,v3](J[v2](S(R) S(S))) S(W)) S(U)))
+[mpf] plan 3 (0 matmuls): A[v1,v3](J[v0](J[v1](J[v2](S(R) S(S)) S(W)) S(U)))
+[mpf] plan 4 (0 matmuls): A[v1,v3](J[v0](J[v2](J[v1](S(S) S(W)) S(R)) S(U)))
+[mpf] plan 5 (1 matmuls): A[v1,v3](J[v1](A[v1,v3](J[v2](S(R) S(S))) A[v1](J[v0](S(U) S(W)))))
+[mpf] plan 6 (1 matmuls): A[v1,v3](J[v1](A[v1,v3](J[v2](S(R) S(S))) J[v0](S(U) S(W))))
+[mpf] plan 7 (0 matmuls): A[v1,v3](J[v1](A[v1](J[v0](S(U) S(W))) J[v2](S(R) S(S))))
+[mpf] plan 8 (0 matmuls): A[v1,v3](J[v1](J[v0](S(U) S(W)) J[v2](S(R) S(S))))
+[mpf] plan 9 (1 matmuls): A[v1,v3](J[v2](A[v1,v2](J[v0](J[v1](S(S) S(W)) S(U))) S(R)))
+[mpf] plan 10 (1 matmuls): A[v1,v3](J[v2](A[v1,v2](J[v1](J[v0](S(U) S(W)) S(S))) S(R)))
+[mpf] plan 11 (1 matmuls): A[v1,v3](J[v2](P[v1,v2](J[v0](J[v1](S(S) S(W)) S(U))) S(R)))
+[mpf] plan 12 (1 matmuls): A[v1,v3](J[v2](P[v1,v2](J[v1](A[v1](J[v0](S(U) S(W))) S(S))) S(R)))
+[mpf] plan 13 (1 matmuls): A[v1,v3](J[v2](P[v1,v2](J[v1](J[v0](S(U) S(W)) S(S))) S(R)))
+HASH_GROUP_BY
+== RSWU without hints, omit: all plans, with the same numbers
+[mpf] plan 0 (0 matmuls): A[v1,v3](J[v0](A[v0,v1,v3](J[v1](J[v2](S(R) S(S)) S(W))) S(U)))
+[mpf] plan 1 (0 matmuls): A[v1,v3](J[v0](A[v0,v1,v3](J[v2](J[v1](S(S) S(W)) S(R))) S(U)))
+[mpf] plan 2 (1 matmuls): A[v1,v3](J[v0](J[v1](A[v1,v3](J[v2](S(R) S(S))) S(W)) S(U)))
+[mpf] plan 3 (0 matmuls): A[v1,v3](J[v0](J[v1](J[v2](S(R) S(S)) S(W)) S(U)))
+[mpf] plan 4 (0 matmuls): A[v1,v3](J[v0](J[v2](J[v1](S(S) S(W)) S(R)) S(U)))
+[mpf] plan 5 (1 matmuls): O[v1,v3](J[v1](A[v1,v3](J[v2](S(R) S(S))) A[v1](J[v0](S(U) S(W)))))
+[mpf] plan 6 (1 matmuls): A[v1,v3](J[v1](A[v1,v3](J[v2](S(R) S(S))) J[v0](S(U) S(W))))
+[mpf] plan 7 (0 matmuls): A[v1,v3](J[v1](A[v1](J[v0](S(U) S(W))) J[v2](S(R) S(S))))
+[mpf] plan 8 (0 matmuls): A[v1,v3](J[v1](J[v0](S(U) S(W)) J[v2](S(R) S(S))))
+[mpf] plan 9 (1 matmuls): A[v1,v3](J[v2](A[v1,v2](J[v0](J[v1](S(S) S(W)) S(U))) S(R)))
+[mpf] plan 10 (1 matmuls): A[v1,v3](J[v2](A[v1,v2](J[v1](J[v0](S(U) S(W)) S(S))) S(R)))
+[mpf] plan 11 (1 matmuls): A[v1,v3](J[v2](P[v1,v2](J[v0](J[v1](S(S) S(W)) S(U))) S(R)))
+[mpf] plan 12 (1 matmuls): A[v1,v3](J[v2](P[v1,v2](J[v1](A[v1](J[v0](S(U) S(W))) S(S))) S(R)))
+[mpf] plan 13 (1 matmuls): A[v1,v3](J[v2](P[v1,v2](J[v1](J[v0](S(U) S(W)) S(S))) S(R)))
+HASH_GROUP_BY
+== RSWU without hints, keep, plan 5: four aggregates
+[mpf] plan 5 (1 matmuls): A[v1,v3](J[v1](A[v1,v3](J[v2](S(R) S(S))) A[v1](J[v0](S(U) S(W)))))
+HASH_GROUP_BY
+HASH_GROUP_BY
+HASH_GROUP_BY
+== RSWU without hints, omit, plan 5: three aggregates
+[mpf] plan 5 (1 matmuls): O[v1,v3](J[v1](A[v1,v3](J[v2](S(R) S(S))) A[v1](J[v0](S(U) S(W)))))
+HASH_GROUP_BY
+HASH_GROUP_BY
+== RSWU without hints, omit: every plan
+[mpf] plan 0 (0 matmuls): A[v1,v3](J[v0](A[v0,v1,v3](J[v1](J[v2](S(R) S(S)) S(W))) S(U)))
+differences,0
+[mpf] plan 1 (0 matmuls): A[v1,v3](J[v0](A[v0,v1,v3](J[v2](J[v1](S(S) S(W)) S(R))) S(U)))
+differences,0
+[mpf] plan 2 (1 matmuls): A[v1,v3](J[v0](J[v1](A[v1,v3](J[v2](S(R) S(S))) S(W)) S(U)))
+differences,0
+[mpf] plan 3 (0 matmuls): A[v1,v3](J[v0](J[v1](J[v2](S(R) S(S)) S(W)) S(U)))
+differences,0
+[mpf] plan 4 (0 matmuls): A[v1,v3](J[v0](J[v2](J[v1](S(S) S(W)) S(R)) S(U)))
+differences,0
+[mpf] plan 5 (1 matmuls): O[v1,v3](J[v1](A[v1,v3](J[v2](S(R) S(S))) A[v1](J[v0](S(U) S(W)))))
+differences,0
+[mpf] plan 6 (1 matmuls): A[v1,v3](J[v1](A[v1,v3](J[v2](S(R) S(S))) J[v0](S(U) S(W))))
+differences,0
+[mpf] plan 7 (0 matmuls): A[v1,v3](J[v1](A[v1](J[v0](S(U) S(W))) J[v2](S(R) S(S))))
+differences,0
+[mpf] plan 8 (0 matmuls): A[v1,v3](J[v1](J[v0](S(U) S(W)) J[v2](S(R) S(S))))
+differences,0
+[mpf] plan 9 (1 matmuls): A[v1,v3](J[v2](A[v1,v2](J[v0](J[v1](S(S) S(W)) S(U))) S(R)))
+differences,0
+[mpf] plan 10 (1 matmuls): A[v1,v3](J[v2](A[v1,v2](J[v1](J[v0](S(U) S(W)) S(S))) S(R)))
+differences,0
+[mpf] plan 11 (1 matmuls): A[v1,v3](J[v2](P[v1,v2](J[v0](J[v1](S(S) S(W)) S(U))) S(R)))
+differences,0
+[mpf] plan 12 (1 matmuls): A[v1,v3](J[v2](P[v1,v2](J[v1](A[v1](J[v0](S(U) S(W))) S(S))) S(R)))
+differences,0
+[mpf] plan 13 (1 matmuls): A[v1,v3](J[v2](P[v1,v2](J[v1](J[v0](S(U) S(W)) S(S))) S(R)))
+differences,0
+== read above: filter, expression, other order, join with another table
+rows,4
+[mpf] plan 5 (1 matmuls): O[v1,v3](J[v1](A[v1,v3](J[v2](S(R) S(S))) A[v1](J[v0](S(U) S(W)))))
+differences,0
+== read above: HAVING and ORDER BY on the sum
+rows,4
+[mpf] plan 5 (1 matmuls): O[v1,v3](J[v1](A[v1,v3](J[v2](S(R) S(S))) A[v1](J[v0](S(U) S(W)))))
+differences,0
+== read above: two queries, two omitted aggregates
+rows,9
+[mpf] plan 5 (1 matmuls): O[v1,v3](J[v1](A[v1,v3](J[v2](S(R) S(S))) A[v1](J[v0](S(U) S(W)))))
+[mpf] plan 5 (1 matmuls): O[v1,v3](J[v1](A[v1,v3](J[v2](S(R) S(S))) A[v1](J[v0](S(U) S(W)))))
+differences,0
+== read above: two queries, EXPLAIN
+[mpf] plan 5 (1 matmuls): O[v1,v3](J[v1](A[v1,v3](J[v2](S(R) S(S))) A[v1](J[v0](S(U) S(W)))))
+[mpf] plan 5 (1 matmuls): O[v1,v3](J[v1](A[v1,v3](J[v2](S(R) S(S))) A[v1](J[v0](S(U) S(W)))))
+HASH_GROUP_BY
+HASH_GROUP_BY
+HASH_GROUP_BY
+HASH_GROUP_BY
+== RSWU without hints, cost of plan 5: keep, then omit
+[mpf] plan 5 (1 matmuls): A[v1,v3](J[v1](A[v1,v3](J[v2](S(R) S(S))) A[v1](J[v0](S(U) S(W)))))
+[mpf] cost of plan 5: 10 ms, rows 4.024; scan=1.8e-05 proj=0 gb_in=1.202e-05 gb_out=8.024e-06
+HASH_GROUP_BY
+HASH_GROUP_BY
+HASH_GROUP_BY
+[mpf] plan 5 (1 matmuls): O[v1,v3](J[v1](A[v1,v3](J[v2](S(R) S(S))) A[v1](J[v0](S(U) S(W)))))
+[mpf] cost of plan 5: 10 ms, rows 4.024; scan=1.8e-05 proj=4.024e-06 gb_in=8e-06 gb_out=4e-06
+HASH_GROUP_BY
+HASH_GROUP_BY
+== RSWU without hints, omit, chosen by cost
+[mpf] plan 0 (0 matmuls): A[v1,v3](J[v0](A[v0,v1,v3](J[v1](J[v2](S(R) S(S)) S(W))) S(U)))
+[mpf] cost of plan 0: 0.0001381 ms, rows 4.202; scan=1.8e-05 proj=0 gb_in=1.366e-05 gb_out=8.449e-06
+[mpf] plan 1 (0 matmuls): A[v1,v3](J[v0](A[v0,v1,v3](J[v2](J[v1](S(S) S(W)) S(R))) S(U)))
+[mpf] cost of plan 1: 0.0001627 ms, rows 5.543; scan=1.8e-05 proj=0 gb_in=1.661e-05 gb_out=1.2e-05
+[mpf] plan 2 (1 matmuls): A[v1,v3](J[v0](J[v1](A[v1,v3](J[v2](S(R) S(S))) S(W)) S(U)))
+[mpf] cost of plan 2: 10 ms, rows 5.32; scan=1.8e-05 proj=0 gb_in=8.048e-06 gb_out=5.32e-06
+[mpf] plan 3 (0 matmuls): A[v1,v3](J[v0](J[v1](J[v2](S(R) S(S)) S(W)) S(U)))
+[mpf] cost of plan 3: 0.0001329 ms, rows 6.249; scan=1.8e-05 proj=0 gb_in=1.067e-05 gb_out=6.249e-06
+[mpf] plan 4 (0 matmuls): A[v1,v3](J[v0](J[v2](J[v1](S(S) S(W)) S(R)) S(U)))
+[mpf] cost of plan 4: 0.0001316 ms, rows 6.249; scan=1.8e-05 proj=0 gb_in=1.067e-05 gb_out=6.249e-06
+[mpf] plan 5 (1 matmuls): O[v1,v3](J[v1](A[v1,v3](J[v2](S(R) S(S))) A[v1](J[v0](S(U) S(W)))))
+[mpf] cost of plan 5: 10 ms, rows 4.024; scan=1.8e-05 proj=4.024e-06 gb_in=8e-06 gb_out=4e-06
+[mpf] plan 6 (1 matmuls): A[v1,v3](J[v1](A[v1,v3](J[v2](S(R) S(S))) J[v0](S(U) S(W))))
+[mpf] cost of plan 6: 10 ms, rows 4.024; scan=1.8e-05 proj=0 gb_in=8.048e-06 gb_out=4.024e-06
+[mpf] plan 7 (0 matmuls): A[v1,v3](J[v1](A[v1](J[v0](S(U) S(W))) J[v2](S(R) S(S))))
+[mpf] cost of plan 7: 0.0001325 ms, rows 4.024; scan=1.8e-05 proj=0 gb_in=1.333e-05 gb_out=8.024e-06
+[mpf] plan 8 (0 matmuls): A[v1,v3](J[v1](J[v0](S(U) S(W)) J[v2](S(R) S(S))))
+[mpf] cost of plan 8: 0.0001218 ms, rows 4.024; scan=1.8e-05 proj=0 gb_in=1.067e-05 gb_out=4.024e-06
+[mpf] plan 9 (1 matmuls): A[v1,v3](J[v2](A[v1,v2](J[v0](J[v1](S(S) S(W)) S(U))) S(R)))
+[mpf] cost of plan 9: 10 ms, rows 4.896; scan=1.8e-05 proj=0 gb_in=8e-06 gb_out=5.3e-06
+[mpf] plan 10 (1 matmuls): A[v1,v3](J[v2](A[v1,v2](J[v1](J[v0](S(U) S(W)) S(S))) S(R)))
+[mpf] cost of plan 10: 10 ms, rows 3.422; scan=1.8e-05 proj=0 gb_in=8e-06 gb_out=3.229e-06
+[mpf] plan 11 (1 matmuls): A[v1,v3](J[v2](P[v1,v2](J[v0](J[v1](S(S) S(W)) S(U))) S(R)))
+[mpf] cost of plan 11: 10 ms, rows 6.249; scan=1.8e-05 proj=8e-06 gb_in=0 gb_out=0
+[mpf] plan 12 (1 matmuls): A[v1,v3](J[v2](P[v1,v2](J[v1](A[v1](J[v0](S(U) S(W))) S(S))) S(R)))
+[mpf] cost of plan 12: 10 ms, rows 4.024; scan=1.8e-05 proj=4e-06 gb_in=8e-06 gb_out=4e-06
+[mpf] plan 13 (1 matmuls): A[v1,v3](J[v2](P[v1,v2](J[v1](J[v0](S(U) S(W)) S(S))) S(R)))
+[mpf] cost of plan 13: 10 ms, rows 6.249; scan=1.8e-05 proj=8e-06 gb_in=0 gb_out=0
+[mpf] chosen by cost: plan 8
+differences,0
