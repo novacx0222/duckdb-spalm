@@ -71,6 +71,16 @@ Neither input needs to be unique on its (row, join key) pair. `spalm_duplicates`
 | `error` | fails the query |
 | `ignore` | no check; the kernels must not see repeated entries, so any of them gives a wrong result without an error |
 
+### A method per operator
+
+`init_method` in `spalm.conf` applies to every SPALM operator of a query. `spalm_methods` sets it for single operators, named by the tables below them (in any order and case; a table read twice is named twice):
+
+```sql
+SET spalm_methods = 'R+S=dense_bm_inner_kernel, R+S+T=sparse_sparse_output, R+S+T+U=auto';
+```
+
+`auto` stands for no `init_method`. Operators that are not named use `spalm.conf`; names that match no operator change nothing. A wrong method or a repeated name fails at `SET`. `EXPLAIN` shows the tables of each operator (`Relations`) and the method that `spalm_methods` gives it (`Method`).
+
 ### MPF planning
 
 `SET mpf_planner = 'cs'` or `'cs_plus'` makes the join order optimizer check whether each aggregate above a join graph is an MPF query: one `SUM` of a product of `DOUBLE` columns, plain `GROUP BY` columns, and inner equi-joins of tables or subqueries, with predicates on one relation only. It prints the outcome to stderr (`[mpf] accepted: ...` or `[mpf] rejected: ...`). The default is `off`.
@@ -137,6 +147,10 @@ Each query prints one line per stage, `[stage-name] <milliseconds> ms`, in the s
 | `[library-call-total]` | the native `spalm()` call (`init_method = no_fallback_sparse_output`: also the result buffer stages when the library asks for the dense result; `[result-format-final] sparse\|dense` says which result it returned) |
 | `[output-total]` | emitting the non-zero result entries |
 | `[wrapper-deallocate]` | releasing the CSR arrays and the result |
+
+At the end of its output each operator also prints one line with its own wall time, which lines of operators running at the same time cannot split:
+`[spalm-operator] relations=<tables> method=<init_method> source=spalm_methods|spalm.conf finalize_ms=... multiply_ms=... output_ms=... total_ms=...`.
+`finalize_ms` is the preparation of the first input, `multiply_ms` the second input, the result buffer and the native call (about `[2-prepare-total]` + `[library-load]` + `[library-config-setup]` + `[library-call-total]`), and `output_ms` is `[output-total]`.
 
 ## Acknowledgments
 

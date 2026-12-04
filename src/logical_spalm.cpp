@@ -1,5 +1,8 @@
 #include "logical_spalm.hpp"
 #include "physical_spalm.hpp"
+#include "spalm_methods.hpp"
+#include "duckdb/catalog/catalog_entry/table_catalog_entry.hpp"
+#include "duckdb/main/client_context.hpp"
 
 #include <algorithm>
 
@@ -24,6 +27,42 @@ idx_t LogicalSpalm::FindBindingPos(const vector<ColumnBinding> &bindings, Column
 
 static bool HasBinding(const vector<ColumnBinding> &bindings, ColumnBinding target) {
 	return std::find(bindings.begin(), bindings.end(), target) != bindings.end();
+}
+
+// The tables that the scans below `op` read (a table function by its name)
+static void CollectRelations(const LogicalOperator &op, vector<string> &names) {
+	if (op.type == LogicalOperatorType::LOGICAL_GET) {
+		auto &get = op.Cast<LogicalGet>();
+		auto table = get.GetTable();
+		names.push_back(table ? table->name : get.function.name);
+	}
+	for (auto &child : op.children) {
+		CollectRelations(*child, names);
+	}
+}
+
+// The tables below the operator, and its init_method if SET spalm_methods names them
+static SpalmMethodChoice ChooseMethod(ClientContext &context, const LogicalOperator &op) {
+	vector<string> names;
+	CollectRelations(op, names);
+	SpalmMethodChoice choice;
+	choice.relations = SpalmRelationKey(names);
+	Value setting;
+	if (!context.TryGetCurrentSetting("spalm_methods", setting) || setting.IsNull()) {
+		return choice;
+	}
+	vector<std::pair<string, string>> entries;
+	string error;
+	if (!ParseSpalmMethods(setting.ToString(), entries, error)) {
+		throw InvalidInputException("spalm_methods: %s", error);
+	}
+	for (auto &entry : entries) {
+		if (entry.first == choice.relations) {
+			choice.method = entry.second == "auto" ? "" : entry.second;
+			choice.forced = true;
+		}
+	}
+	return choice;
 }
 
 bool LogicalSpalm::FindSides(
@@ -66,6 +105,8 @@ bool LogicalSpalm::FindSides(
 
 PhysicalOperator &LogicalSpalm::CreatePlan(ClientContext &context, PhysicalPlanGenerator &generator) {
 	D_ASSERT(children.size() == 2);
+	// Before the children are planned, which moves the bind data out of their scans
+	auto method_choice = ChooseMethod(context, *this);
 	idx_t lhs_cardinality = children[0]->EstimateCardinality(context);
 	idx_t rhs_cardinality = children[1]->EstimateCardinality(context);
 
@@ -111,7 +152,9 @@ PhysicalOperator &LogicalSpalm::CreatePlan(ClientContext &context, PhysicalPlanG
 	left.estimated_cardinality = lhs_cardinality;
 	right.estimated_cardinality = rhs_cardinality;
 
-	return generator.Make<PhysicalSpalm>(types, left, right, col_bindings, use_float, estimated_cardinality);
+	return generator.Make<PhysicalSpalm>(
+	    types, left, right, col_bindings, use_float, std::move(method_choice), estimated_cardinality
+	);
 }
 
 vector<ColumnBinding> LogicalSpalm::GetColumnBindings() {

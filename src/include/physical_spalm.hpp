@@ -12,6 +12,7 @@
 #include "duckdb/common/types/column/column_data_collection.hpp"
 #include "duckdb/planner/operator/logical_aggregate.hpp"
 #include "duckdb/planner/operator/logical_comparison_join.hpp"
+#include "spalm_methods.hpp"
 
 namespace duckdb {
 
@@ -43,12 +44,14 @@ class PhysicalSpalm : public PhysicalOperator {
 public:
 	PhysicalSpalm(
 	    PhysicalPlan &physical_plan, vector<LogicalType> types, PhysicalOperator &left, PhysicalOperator &right,
-	    SpalmColumnBindings col_bindings, bool use_float, idx_t estimated_cardinality
+	    SpalmColumnBindings col_bindings, bool use_float, SpalmMethodChoice method_choice, idx_t estimated_cardinality
 	);
 
 	string GetName() const override {
 		return "PHYSICAL_SPALM";
 	}
+	// The tables below, and the method if SET spalm_methods chose it
+	InsertionOrderPreservingMap<string> ParamsToString() const override;
 
 public:
 	// Operator Interface
@@ -156,5 +159,6 @@ private:
 
 	vector<LogicalType> rhs_child_types;
 	vector<LogicalType> lhs_child_types;
+	SpalmMethodChoice method_choice;
 };
 } // namespace duckdb

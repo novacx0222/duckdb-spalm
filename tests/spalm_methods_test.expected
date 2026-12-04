@@ -1,0 +1,30 @@
+== wrong values
+Invalid Input Error: spalm_methods: unknown method 'DD' in 'R+S=DD'
+Invalid Input Error: spalm_methods: 'R+S' is not tables=method
+Invalid Input Error: spalm_methods: an empty table name in 'R++S=sparse'
+Invalid Input Error: spalm_methods: no tables in '=sparse'
+Invalid Input Error: spalm_methods: the tables r+s come twice
+== no setting: only the tables
+"Relations": "r+s"
+== names in any case and order, with spaces
+"Relations": "r+s"
+"Method": "FORCE_MKL_DENSE"
+== tables that no operator has: nothing changes
+"Relations": "r+s"
+== a table read twice is named twice
+"Relations": "r+r"
+"Method": "dense_left_spmm_inner_kernel"
+== R S T U, plan 8: two MatMuls side by side under a third, each its own method
+[mpf] plan 8 (3 matmuls): A[v3,v4](J[v1](A[v1,v3](J[v2](S(R) S(S))) A[v1,v4](J[v0](S(T) S(U)))))
+"Relations": "r+s"
+"Method": "dense_bm_inner_kernel"
+"Relations": "t+u"
+"Method": "sparse_sparse_output"
+"Relations": "r+s+t+u"
+"Method": "auto"
+== R S T U, plan 0: one of three named
+[mpf] plan 0 (3 matmuls): A[v3,v4](J[v0](A[v0,v3](J[v1](A[v1,v3](J[v2](S(R) S(S))) S(T))) S(U)))
+"Relations": "r+s"
+"Relations": "r+s+t"
+"Method": "no_fallback_sparse_output"
+"Relations": "r+s+t+u"

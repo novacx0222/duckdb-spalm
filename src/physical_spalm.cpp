@@ -526,16 +526,25 @@ static SpalmLibrary LoadSpalmLibrary(const std::string &so_path) {
 
 PhysicalSpalm::PhysicalSpalm(
     PhysicalPlan &physical_plan, vector<LogicalType> types, PhysicalOperator &left, PhysicalOperator &right,
-    SpalmColumnBindings col_bindings, bool use_float_p, idx_t estimated_cardinality
+    SpalmColumnBindings col_bindings, bool use_float_p, SpalmMethodChoice method_choice_p, idx_t estimated_cardinality
 )
     : PhysicalOperator(physical_plan, PhysicalOperatorType::EXTENSION, std::move(types), estimated_cardinality),
       rhs_join_idx(col_bindings.rhs_join_idx), rhs_agg_idx(col_bindings.rhs_agg_idx),
       rhs_val_idx(col_bindings.rhs_val_idx), lhs_join_idx(col_bindings.lhs_join_idx),
       lhs_agg_idx(col_bindings.lhs_agg_idx), lhs_val_idx(col_bindings.lhs_val_idx), use_float(use_float_p),
       rhs_output_idx(col_bindings.rhs_output_idx), lhs_output_idx(col_bindings.lhs_output_idx),
-      rhs_child_types(right.types), lhs_child_types(left.types) {
+      rhs_child_types(right.types), lhs_child_types(left.types), method_choice(std::move(method_choice_p)) {
 	children.push_back(left);
 	children.push_back(right);
+}
+
+InsertionOrderPreservingMap<string> PhysicalSpalm::ParamsToString() const {
+	InsertionOrderPreservingMap<string> result;
+	result["Relations"] = method_choice.relations;
+	if (method_choice.forced) {
+		result["Method"] = method_choice.method.empty() ? "auto" : method_choice.method;
+	}
+	return result;
 }
 
 //===--------------------------------------------------------------------===//
@@ -623,6 +632,11 @@ public:
 	SpalmClock::time_point collect_begin;
 	// When the native call returned; start of the output phase.
 	SpalmClock::time_point native_end;
+	// The operator's own phases, for [spalm-operator]: Finalize (the first
+	// input), Multiply up to native_end (the second input and the call)
+	double finalize_ms = 0;
+	SpalmClock::time_point multiply_begin;
+	std::string requested_method;
 	// Time spent merging thread-local inputs, per phase (under `lock`).
 	double combine_ms[2] = {0, 0};
 	double prepare_ms[2] = {0, 0};
@@ -743,6 +757,7 @@ SinkFinalizeType PhysicalSpalm::Finalize(
 	sink.mat_data->InitializeAppend(sink.append_state);
 	PrintStage("1-input-deallocate", ElapsedMs(stage_begin));
 	sink.collect_begin = SpalmClock::now();
+	sink.finalize_ms = ElapsedMs(prepare_begin, sink.collect_begin);
 	return SinkFinalizeType::READY;
 }
 
@@ -922,6 +937,7 @@ OperatorFinalizeResultType PhysicalSpalm::FinalExecute(
 void PhysicalSpalm::Multiply(ClientContext &context) const {
 	auto &sink = sink_state->Cast<PhysicalSpalmGlobalState>();
 	const auto prepare_begin = SpalmClock::now();
+	sink.multiply_begin = prepare_begin;
 	// Scanning the probe side and merging it, until the output phase starts.
 	PrintStage("2-collect-input", ElapsedMs(sink.collect_begin, prepare_begin));
 	PrintStage("2-combine-input", sink.combine_ms[1]);
@@ -987,8 +1003,13 @@ void PhysicalSpalm::Multiply(ClientContext &context) const {
 	// asks for it, from inside the call. Every other init_method is
 	// unchanged. The base method is what the library and the placement
 	// choices below see.
+	// SET spalm_methods can choose the method of this operator; the others
+	// use init_method of spalm.conf.
 	auto init_method_entry = conf.values.find("init_method");
-	const std::string requested_method = init_method_entry != conf.values.end() ? init_method_entry->second : "";
+	const std::string requested_method =
+	    method_choice.forced ? method_choice.method
+		                     : (init_method_entry != conf.values.end() ? init_method_entry->second : "");
+	sink.requested_method = requested_method;
 	const auto method = spalm_output::ResolveSpalmMethod(requested_method);
 	const std::string &init_method = method.init_method;
 	sink.sparse_output = method.sparse_output;
@@ -1144,11 +1165,16 @@ void PhysicalSpalm::Multiply(ClientContext &context) const {
 	// cannot claim a zeroed result that is not (the library takes the first).
 	kv_keys.push_back("result_zeroed");
 	kv_vals.push_back(result_zeroed ? "1" : "0");
+	// The method resolved above, which may not be the one of spalm.conf
+	if (!init_method.empty()) {
+		kv_keys.push_back("init_method");
+		kv_vals.push_back(init_method);
+	}
 	for (auto &kv : conf.values) {
-		if (kv.first == "so_dir")
+		if (kv.first == "so_dir" || kv.first == "init_method")
 			continue;
 		kv_keys.push_back(kv.first);
-		kv_vals.push_back(kv.first == "init_method" ? init_method : kv.second);
+		kv_vals.push_back(kv.second);
 	}
 	std::vector<const char *> c_keys, c_vals;
 	for (size_t i = 0; i < kv_keys.size(); i++) {
@@ -1304,7 +1330,20 @@ PhysicalSpalm::GetDataInternal(ExecutionContext &context, DataChunk &output, Ope
 		// The old check against MaxThreads() never fired when DuckDB ran
 		// fewer source threads.
 		if (++gstate.threads_finished == gstate.threads_started.load() && !gstate.output_reported.exchange(true)) {
-			PrintStage("output-total", ElapsedMs(sink.native_end));
+			const double output_ms = ElapsedMs(sink.native_end);
+			PrintStage("output-total", output_ms);
+			// One line per operator with its own wall time, which other lines of
+			// operators that run at the same time cannot split: the first input
+			// (Finalize), the second and the native call (Multiply), the output.
+			const double multiply_ms = ElapsedMs(sink.multiply_begin, sink.native_end);
+			printf(
+			    "[spalm-operator] relations=%s method=%s source=%s finalize_ms=%.6f multiply_ms=%.6f "
+			    "output_ms=%.6f total_ms=%.6f\n",
+			    method_choice.relations.c_str(), sink.requested_method.empty() ? "auto" : sink.requested_method.c_str(),
+			    method_choice.forced ? "spalm_methods" : "spalm.conf", sink.finalize_ms, multiply_ms, output_ms,
+			    sink.finalize_ms + multiply_ms + output_ms
+			);
+			fflush(stdout);
 		}
 		return SourceResultType::FINISHED;
 	}

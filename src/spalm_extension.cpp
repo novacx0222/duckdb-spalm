@@ -13,6 +13,7 @@
 #include "duckdb/planner/expression/bound_columnref_expression.hpp"
 #include "logical_spalm.hpp"
 #include "physical_spalm.hpp"
+#include "spalm_methods.hpp"
 
 namespace duckdb {
 
@@ -193,6 +194,14 @@ static void CheckSpalmDuplicates(ClientContext &context, SetScope scope, Value &
 	ParseSpalmDuplicates(parameter.ToString());
 }
 
+static void CheckSpalmMethods(ClientContext &context, SetScope scope, Value &parameter) {
+	vector<std::pair<string, string>> entries;
+	string error;
+	if (!ParseSpalmMethods(parameter.ToString(), entries, error)) {
+		throw InvalidInputException("spalm_methods: %s", error);
+	}
+}
+
 // The join order optimizer of our DuckDB reads this one.
 static void CheckMpfPlanner(ClientContext &context, SetScope scope, Value &parameter) {
 	const auto planner = StringUtil::Lower(parameter.ToString());
@@ -283,6 +292,13 @@ static void LoadInternal(ExtensionLoader &loader) {
 		    "Entries of one input with the same row and join key: 'merge' sums them, 'error' fails the query, "
 		    "'ignore' does not check (wrong results if there are any)",
 		    LogicalType::VARCHAR, Value("merge"), CheckSpalmDuplicates
+		);
+		config.AddExtensionOption(
+		    "spalm_methods",
+		    "The init_method of single SPALM operators, named by the tables below them: "
+		    "'R+S=dense_bm_inner_kernel, R+S+T=sparse_sparse_output' ('auto' for none). "
+		    "Other operators use init_method of spalm.conf",
+		    LogicalType::VARCHAR, Value(""), CheckSpalmMethods
 		);
 		config.AddExtensionOption(
 		    "mpf_planner",
